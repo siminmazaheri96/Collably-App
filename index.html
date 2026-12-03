@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F5">
+<title>Collably — local businesses meet local creators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. DESIGN TOKENS
+   ========================================================= */
+:root{
+  --yellow:#FEDA75; --orange:#FA7E1E; --pink:#D62976; --purple:#962FBF; --blue:#4F5BD5;
+  --bg:#FFF9F5; --ink:#1A1020; --muted:#6E6577; --line:#EADFE6; --card:#FFFFFF;
+  --success:#1FA971; --danger:#E5484D;
+  --ig:linear-gradient(45deg,#FEDA75,#FA7E1E 30%,#D62976 55%,#962FBF 80%,#4F5BD5);
+  --sunrise:linear-gradient(135deg,#FEDA75,#FA7E1E);
+  --heat:linear-gradient(135deg,#FA7E1E,#D62976);
+  --dusk:linear-gradient(135deg,#962FBF,#4F5BD5);
+  --pink-soft:#FDEAF2; --purple-soft:#F3E9F9; --yellow-soft:#FFF4D6; --green-soft:#E3F6EE;
+
+  --f-head:"Outfit",system-ui,sans-serif;
+  --f-body:"DM Sans",system-ui,sans-serif;
+
+  --r-card:20px; --r-input:14px; --r-pill:999px;
+  --edge:#E9DCE4; --shadow:0 10px 30px -16px rgba(70,30,80,.28); --shadow-lg:0 22px 48px -22px rgba(70,30,80,.38);
+  --glow:0 14px 30px -12px #D6297677;
+  --pad:22px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --tabbar:76px;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--f-body);font-size:15px;line-height:1.55;color:var(--ink);
+  background:
+    radial-gradient(600px 420px at 0% 0%,#FEDA7555,transparent 70%),
+    radial-gradient(640px 460px at 100% 100%,#962FBF2e,transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+h1,h2,h3,.num{font-family:var(--f-head);font-weight:600;letter-spacing:-.015em;line-height:1.12}
+h1{font-size:34px} h2{font-size:26px} h3{font-size:19px}
+p{color:var(--muted)}
+.grad-text{background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pink)}
+.muted{color:var(--muted)} .small{font-size:13px} .bold{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.sm{width:16px;height:16px} svg.i.lg{width:28px;height:28px}
+
+/* =========================================================
+   3. APP SHELL (phone column, centred on desktop)
+   ========================================================= */
+.app{position:relative;max-width:440px;height:100dvh;margin:0 auto;overflow:hidden;overflow:clip;background:transparent}
+@media (min-width:600px){
+  body{display:grid;place-items:center;min-height:100vh;padding:24px}
+  .app{width:440px;height:min(900px,calc(100vh - 48px));border:1px solid var(--edge);border-radius:36px;
+       box-shadow:var(--shadow);background:var(--bg)}
+}
+.screen{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 var(--pad) 32px;
+  opacity:0;transform:translateX(30px);visibility:hidden;pointer-events:none;
+  transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s;
+  scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.screen[data-tab]{padding-bottom:calc(var(--tabbar) + 28px)}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px;min-height:72px}
+.top .title{font-family:var(--f-head);font-weight:600;font-size:19px;letter-spacing:-.02em}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--edge);position:relative;transition:transform .15s}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn .badge{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:var(--pink);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;border:1px solid var(--edge)}
+
+/* logo */
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:600;font-size:22px;letter-spacing:-.02em}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--ig);display:grid;place-items:center;border:1px solid var(--edge)}
+.logo-mark::before{content:"";width:15px;height:15px;border:2.6px solid #fff;border-radius:50%}
+.logo-mark::after{content:"";position:absolute}
+
+/* =========================================================
+   4. COMPONENTS
+   ========================================================= */
+/* buttons */
+.btn{height:56px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  font-weight:600;font-size:16px;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.btn-primary{background:var(--ig);background-size:130% 130%;background-position:30% 50%;color:#fff;text-shadow:0 1px 1px #1A102033;border:0}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+.btn-secondary{background:var(--card);border:1px solid #DCCCD6}
+.btn-secondary:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn:active{transform:translateY(1px) scale(.98);box-shadow:none}
+.btn-sm{height:44px;font-size:14px;width:auto;padding:0 18px}
+.link{font-weight:600;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--pink);padding-bottom:1px}
+.link-row{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 14px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--edge);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px}
+.card.flat{box-shadow:none;border-color:var(--line)}
+.panel{border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shadow-lg);padding:20px;color:#fff;position:relative;overflow:hidden}
+.panel.sunrise{background:var(--sunrise);color:var(--ink)} .panel.heat{background:var(--heat)} .panel.dusk{background:var(--dusk)}
+.panel p{color:inherit;opacity:.9}
+.tap{transition:transform .18s var(--ease),box-shadow .18s var(--ease);cursor:pointer}
+.tap:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.tap:active{transform:scale(.985);box-shadow:none}
+
+/* inputs */
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.input{width:100%;height:52px;border-radius:var(--r-input);border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+textarea.input{height:auto;min-height:96px;padding:14px 16px;resize:vertical;line-height:1.5}
+.input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #D6297626}
+.search{position:relative;display:block}
+.search .input{padding-left:46px;border-color:var(--edge);border-radius:var(--r-pill)}
+.search svg{position:absolute;left:16px;top:15px;color:var(--muted)}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;margin:0 calc(var(--pad)*-1);padding-left:var(--pad);padding-right:var(--pad);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:38px;padding:0 16px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+.chip.active{background:var(--ig);color:#fff;border-color:var(--edge);text-shadow:0 1px 2px #1A102044}
+.tag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:var(--r-pill);font-size:12px;font-weight:600;white-space:nowrap}
+.tag.pink{background:var(--pink-soft);color:#A3195A} .tag.purple{background:var(--purple-soft);color:#6F1F92}
+.tag.yellow{background:var(--yellow-soft);color:#7A5200} .tag.green{background:var(--green-soft);color:#13744C}
+.tag.ink{background:var(--ink);color:#fff}
+
+/* avatars */
+.av{border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-family:var(--f-head);font-weight:600;color:#fff;flex:none;text-shadow:0 1px 2px #1A102044}
+.ring{border-radius:50%;padding:2.5px;background:var(--ig);flex:none;display:inline-grid}
+.ring>.av{border:2.5px solid var(--bg);outline:1px solid var(--edge)}
+.sunrise{background:var(--sunrise)} .heat{background:var(--heat)} .dusk{background:var(--dusk)}
+.g-pink{background:linear-gradient(135deg,#D62976,#962FBF)} .g-blue{background:linear-gradient(135deg,#4F5BD5,#962FBF)} .g-gold{background:linear-gradient(135deg,#FEDA75,#D62976)}
+
+/* rows & lists */
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.stack>*+*{margin-top:12px}
+.list-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.stat .num{font-size:24px}
+.stat .lbl{font-size:12px;color:var(--muted);font-weight:500;margin-top:4px}
+
+/* bottom tab bar */
+.tabbar{position:absolute;left:12px;right:12px;bottom:12px;height:64px;background:var(--card);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--shadow);
+  display:grid;grid-template-columns:repeat(5,1fr);z-index:20;transition:transform .45s var(--ease),opacity .3s}
+.tabbar.hidden{transform:translateY(120px);opacity:0;pointer-events:none}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);position:relative;min-height:44px}
+.tab.active{color:var(--ink)}
+.tab.active svg{stroke:url(#igGrad)}
+.tab.active::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--pink)}
+.tab .dot{position:absolute;top:9px;left:calc(50% + 6px);width:8px;height:8px;border-radius:50%;background:var(--pink);border:1.5px solid #fff}
+
+/* sticky bottom CTA */
+.sticky{position:sticky;bottom:0;margin:24px calc(var(--pad)*-1) -32px;padding:14px var(--pad) 18px;background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:5}
+
+/* toast */
+.toast{position:absolute;left:50%;top:18px;transform:translate(-50%,calc(-100% - 40px));background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r-pill);font-weight:600;font-size:14px;z-index:50;display:flex;gap:8px;align-items:center;transition:transform .45s var(--ease);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+
+/* posts tiles */
+.tile{border-radius:14px;border:1px solid var(--edge);aspect-ratio:4/5;position:relative;overflow:hidden;display:grid;place-items:center;color:#fff}
+.tile svg.motif{width:40%;height:40%;stroke-width:1.5;opacity:.9}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#ffffff55,transparent 50%)}
+.tile .views{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:600;display:flex;gap:3px;align-items:center;background:#1A102080;padding:2px 7px;border-radius:99px}
+.tile .views svg{width:12px;height:12px}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px}
+.bar{flex:1;border-radius:10px 10px 4px 4px;border:0;height:var(--h);transform:scaleY(0);transform-origin:bottom;transition:transform .9s var(--ease);transition-delay:calc(var(--i) * 70ms)}
+.grow .bar,.screen.active .grow-on-show .bar{transform:scaleY(1)}
+.bar-lbls{display:flex;gap:8px;margin-top:8px}.bar-lbls span{flex:1;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+
+/* motion helpers */
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-10px) rotate(var(--rot,0deg))}}
+.float{animation:bob 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .bar{transform:none}
+}
+
+/* =========================================================
+   5. ONBOARDING
+   ========================================================= */
+#onboard{display:flex;flex-direction:column;padding-bottom:24px}
+.ob-viewport{overflow:hidden;overflow:clip;margin:0 calc(var(--pad)*-1);flex:1;touch-action:pan-y}
+.ob-track{display:flex;height:100%;transition:transform .5s var(--ease)}
+.ob-slide{flex:0 0 100%;padding:0 var(--pad);display:flex;flex-direction:column}
+.ob-slide .copy{opacity:0;transform:translateY(30px);transition:all .5s var(--ease) .1s}
+.ob-slide.on .copy{opacity:1;transform:none}
+.ob-stage{position:relative;height:330px;margin:4px 0 18px}
+.ob-stage .blob{position:absolute;inset:30px 10px 10px;border-radius:40px;border:1px solid var(--edge);box-shadow:var(--shadow-lg)}
+.fcard{position:absolute;background:var(--card);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.fcard b{display:block;font-size:14px}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0 18px}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);border:1px solid var(--edge);transition:all .4s var(--ease)}
+.dots i.on{width:28px;background:var(--ig)}
+
+/* role cards */
+.role{display:flex;gap:16px;align-items:center;padding:20px;text-align:left;width:100%}
+.role .ic{width:60px;height:60px;border-radius:18px;border:1px solid var(--edge);display:grid;place-items:center;color:#fff;flex:none}
+.role.sel{outline:3px solid var(--pink);outline-offset:3px}
+
+/* divider */
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1.5px;background:var(--line)}
+
+/* carousel */
+.carousel{display:flex;gap:14px;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:4px var(--pad) 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.mini{flex:0 0 158px;scroll-snap-align:start;text-align:center;padding:16px 12px}
+.mini .name{font-weight:600;margin-top:10px;font-size:14px}
+
+/* creator grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ccard{padding:14px 12px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ccard .h{font-weight:600;font-size:14px;margin-top:10px;line-height:1.25}
+.ccard .m{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin:12px 0 10px}
+.ccard .m div{background:var(--bg);border-radius:10px;padding:6px 4px}
+.ccard .m b{font-family:var(--f-head);font-size:16px;display:block}
+.ccard .m span{font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* profile */
+.cover{height:170px;margin:0 calc(var(--pad)*-1);border-bottom:1px solid var(--edge);position:relative;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 22px,#ffffff1f 22px 44px)}
+.cover .top{position:absolute;left:var(--pad);right:var(--pad);top:0;z-index:2}
+.p-head{margin-top:-46px;position:relative;z-index:3}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stars{display:flex;gap:2px;color:var(--orange)} .stars svg{fill:var(--orange);stroke:var(--orange);width:14px;height:14px}
+
+/* stepper */
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;background:var(--card)}
+.stepper button:active{transform:scale(.92)}
+.stepper b{min-width:18px;text-align:center;font-family:var(--f-head);font-size:18px}
+.sum-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.sum-row.total{border-top:1.5px dashed var(--line);margin-top:6px;padding-top:12px;font-weight:600;font-size:16px}
+
+/* segmented tabs */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--edge);border-radius:var(--r-pill);padding:4px;margin-bottom:18px}
+.seg button{height:40px;border-radius:var(--r-pill);font-weight:600;font-size:13px;color:var(--muted);transition:all .25s}
+.seg button.active{background:var(--ink);color:#fff}
+
+/* timeline */
+.tl{position:relative;padding-left:4px}
+.tl-item{display:flex;gap:14px;position:relative;padding-bottom:22px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;background:var(--line)}
+.tl-item:last-child::before{display:none}
+.tl-item.done::before{background:var(--ink)}
+.tl-dot{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;color:var(--muted);z-index:1}
+.tl-item.done .tl-dot{background:var(--ink);border-color:var(--edge);color:#fff}
+.tl-item.now .tl-dot{background:var(--ig);border-color:var(--edge);color:#fff;box-shadow:0 0 0 5px #D6297626}
+.tl-item b{display:block}
+
+/* compare bars */
+.cmp{height:14px;border-radius:99px;background:var(--line);overflow:hidden;border:1px solid var(--edge)}
+.cmp i{display:block;height:100%;width:var(--w);background:var(--ig);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--ease) .3s}
+.screen.active .cmp i{transform:scaleX(1)}
+.cmp.avg i{background:var(--ink);opacity:.35}
+
+/* chat */
+.conv{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left}
+.conv .unread{width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+#chat{display:flex;flex-direction:column;padding-bottom:0}
+.msgs{flex:1;display:flex;flex-direction:column;gap:10px;padding:8px 0 16px}
+.bubble{max-width:78%;padding:11px 15px;border-radius:20px;font-size:15px;line-height:1.4;border:1px solid var(--edge);animation:pop .35s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.bubble.them{background:var(--card);align-self:flex-start;border-bottom-left-radius:6px}
+.bubble.me{background:var(--ig);color:#fff;align-self:flex-end;border-bottom-right-radius:6px;text-shadow:0 1px 2px #1A102055}
+.bubble time{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.composer{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 18px;background:var(--bg)}
+.composer .input{border-radius:var(--r-pill);border-color:var(--edge)}
+.composer .send{width:52px;height:52px;border-radius:50%;background:var(--ig);color:#fff;border:1px solid var(--edge);display:grid;place-items:center;flex:none}
+.day{align-self:center;font-size:12px;color:var(--muted);font-weight:600;margin:6px 0}
+
+/* pro / plans */
+.pro-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border-radius:99px;background:var(--ig);color:#fff;font-size:11px;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 1px #1A102033}
+.pro-nudge{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:linear-gradient(#fff,#fff) padding-box,var(--ig) border-box;border:1.5px solid transparent;box-shadow:var(--shadow);cursor:pointer;width:100%;text-align:left}
+.pro-nudge .ic{width:40px;height:40px;border-radius:12px;background:var(--ig);color:#fff;display:grid;place-items:center;flex:none}
+.bill{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--edge);border-radius:99px;padding:4px;margin:18px 0}
+.bill button{height:42px;border-radius:99px;font-weight:600;font-size:14px;color:var(--muted);transition:all .25s}
+.bill button.active{background:var(--ink);color:#fff}
+.bill .save{font-size:11px;background:var(--green-soft);color:#13744C;border-radius:99px;padding:2px 7px;margin-left:4px}
+.bill button.active .save{background:#ffffff26;color:#fff}
+.plan{border-radius:22px;padding:18px;background:var(--card);border:1px solid var(--edge);box-shadow:var(--shadow);position:relative}
+.plan.best{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--ig) border-box}
+.plan .ribbon{position:absolute;top:-12px;right:18px}
+.plan .price{font-family:var(--f-head);font-weight:600;font-size:40px;letter-spacing:-.02em;line-height:1}
+.feat{list-style:none;margin-top:14px}
+.feat li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px}
+.feat li svg{color:var(--success);margin-top:2px}
+.feat li.off{color:var(--muted)} .feat li.off svg{color:#C9BAC4}
+.locked{position:relative;overflow:hidden;cursor:pointer}
+.locked .blur{filter:blur(5px);opacity:.7;pointer-events:none;user-select:none}
+.locked .lockover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px}
+.lockover span.pill{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--edge);border-radius:99px;padding:8px 14px;box-shadow:var(--shadow)}
+
+/* safety / protection */
+.protect{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:99px;background:var(--green-soft);color:#13744C;font-size:11.5px;font-weight:600}
+.protect svg{width:13px;height:13px}
+.steps3{display:grid;gap:12px;margin-top:12px}
+.steps3 .s{display:flex;gap:12px;align-items:flex-start}
+.steps3 .n{width:30px;height:30px;border-radius:50%;background:var(--ig);color:#fff;display:grid;place-items:center;font-family:var(--f-head);font-weight:600;font-size:14px;flex:none}
+.cmp-table{width:100%;border-collapse:collapse;font-size:14px}
+.cmp-table th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:0 4px 10px;text-align:center}
+.cmp-table th:first-child{text-align:left}
+.cmp-table td{padding:11px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.cmp-table td:not(:first-child){text-align:center;width:72px}
+.yes{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--green-soft);color:var(--success)}
+.no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#FDECEC;color:var(--danger)}
+.bubble.warn{align-self:center;max-width:92%;background:#FFF4D6;border:1px solid #F5D88A;color:var(--ink);font-size:13.5px;border-radius:16px;display:flex;gap:10px;align-items:flex-start}
+.bubble.warn svg{color:#B7791F;margin-top:2px}
+
+.pro-btn{background:var(--ig);border:0;color:#fff;box-shadow:var(--glow)}
+.pro-btn.is-pro::after{content:"PRO";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:#fff;color:var(--pink);font-size:9px;font-weight:600;letter-spacing:.06em;padding:1px 6px;border-radius:99px;border:1px solid var(--edge)}
+
+/* trust, ranking, admin */
+.score-ring{width:78px;height:78px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--f-head);font-weight:600;font-size:26px;background:radial-gradient(closest-side,#fff 80%,transparent 82% 100%),conic-gradient(#D62976 calc(var(--p)*1%),var(--line) 0)}
+.checkl{list-style:none}.checkl li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:3px 0}.checkl li svg{color:var(--success);margin-top:2px}
+.rank{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-head);font-weight:600;font-size:13px;background:var(--bg);border:1px solid var(--edge);flex:none}
+.rank.first{background:var(--ig);color:#fff;border:0}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpis .stat .num{font-size:26px}
+.delta{font-size:12px;font-weight:600;color:var(--success);margin-top:4px}
+.icon-btn.heat{color:#fff;border-color:transparent}
+
+/* switch */
+.switch{width:50px;height:30px;border-radius:99px;background:var(--line);border:1px solid var(--edge);position:relative;transition:background .25s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;border:1px solid var(--edge);transition:transform .25s var(--ease)}
+.switch.on{background:var(--pink)} .switch.on::after{transform:translateX(20px)}
+.set-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);flex:none}
+</style>
+</head>
+<body>
+<!-- shared SVG gradient for active icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="igGrad" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#FA7E1E"/><stop offset=".5" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/>
+  </linearGradient></defs>
+</svg>
+
+<main class="app" id="app">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= 1. ONBOARDING ================= -->
+<section class="screen active" id="onboard" aria-label="Welcome">
+  <div class="top">
+    <div class="logo"><span class="logo-mark"></span>Collably</div>
+    <button class="link" data-go="role" style="border-bottom-color:transparent;color:var(--muted)">Skip</button>
+  </div>
+  <div class="ob-viewport" id="obViewport">
+    <div class="ob-track" id="obTrack">
+      <!-- slide 1 -->
+      <div class="ob-slide on">
+        <div class="ob-stage">
+          <div class="blob sunrise"></div>
+          <div class="fcard float" style="left:0;top:8px;--rot:-3deg">
+            <span class="ring"><span class="av heat" style="width:40px;height:40px;font-size:15px">MB</span></span>
+            <div><b>Maya Bakes</b><span class="muted">12.4k local followers</span></div>
+          </div>
+          <div class="fcard float" style="right:0;top:128px;--rot:2deg;animation-delay:-1.6s">
+            <span class="av dusk" style="width:40px;height:40px;border-radius:12px" data-ic="cup"></span>
+            <div><b>Oak &amp; Bean Café</b><span class="muted">Looking for creators</span></div>
+          </div>
+          <div class="fcard float" style="left:26px;bottom:6px;--rot:-1deg;animation-delay:-3.2s;background:var(--ink);color:#fff">
+            <span class="av" style="width:40px;height:40px;background:var(--ig);border-color:#fff" data-ic="heart"></span>
+            <div><b>It's a match</b><span style="opacity:.75">3 streets away</span></div>
+          </div>
+        </div>
+        <div class="copy">
+          <div class="kicker">01 — Find your people</div>
+          <h1 style="margin:10px 0 12px">Local businesses meet <span class="grad-text">local</span> creators.</h1>
+          <p>Find creators your customers already follow — or get paid collabs with places you love.</p>
+        </div>
+      </div>
+      <!-- slide 2 -->
+      <div class="ob-slide">
+        <div class="ob-stage">
+          <div class="blob heat"></div>
+          <div class="fcard float" style="left:8px;right:40px;top:10px;flex-direction:column;align-items:flex-start;padding:16px;--rot:-2deg">
+            <span class="row small muted bold"><span data-ic="lock" data-sm></span>Escrow</span>
+            <span class="num" style="font-size:40px">€250 <span style="font-size:18px">held safely</span></span>
+            <span class="tag yellow">Waiting for post approval</span>
+          </div>
+          <div class="fcard float" style="right:0;left:50px;bottom:8px;flex-direction:column;align-items:stretch;padding:14px 16px;--rot:1.5deg;animation-delay:-2.5s">
+            <div class="row" style="gap:6px">
+              <span class="tag green"><span data-ic="check" data-sm></span>Paid</span>
+              <span class="tag green"><span data-ic="check" data-sm></span>Posted</span>
+              <span class="tag pink">Approve</span>
+            </div>
+            <div class="cmp" style="margin-top:12px"><i style="--w:66%;transform:none"></i></div>
+            <span class="small muted" style="margin-top:6px">Step 2 of 3 · released on approval</span>
+          </div>
+        </div>
+        <div class="copy">
+          <div class="kicker">02 — Pay with confidence</div>
+          <h1 style="margin:10px 0 12px">Money moves only when the post goes <span class="grad-text">live</span>.</h1>
+          <p>Pay through Collably and you're protected: your money is held safely until the post goes live — and you get it back if it's not delivered.</p>
+        </div>
+      </div>
+      <!-- slide 3 -->
+      <div class="ob-slide">
+        <div class="ob-stage">
+          <div class="blob dusk"></div>
+          <div class="fcard" style="left:14px;right:14px;top:16px;flex-direction:column;align-items:stretch;padding:16px" id="obChart">
+            <span class="small bold muted">Reel · Oak &amp; Bean × Maya</span>
+            <div class="bars" style="height:120px;margin-top:10px" data-bars="38,52,47,70,64,88,100"></div>
+          </div>
+          <div class="fcard float" style="left:0;right:0;bottom:4px;justify-content:space-around;padding:12px;animation-delay:-2s">
+            <div style="text-align:center"><span class="num" style="font-size:22px">18.2k</span><br><span class="small muted">Views</span></div>
+            <div style="text-align:center"><span class="num" style="font-size:22px">9.4k</span><br><span class="small muted">Reach</span></div>
+            <div style="text-align:center"><span class="num grad-text" style="font-size:22px">1.1k</span><br><span class="small muted">Likes</span></div>
+          </div>
+        </div>
+        <div class="copy">
+          <div class="kicker">03 — See the results</div>
+          <h1 style="margin:10px 0 12px">See what every post <span class="grad-text">brings</span>.</h1>
+          <p>Views, reach and likes are tracked automatically after each collab.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dots" id="obDots"><i class="on"></i><i></i><i></i></div>
+  <button class="btn btn-primary" id="obNext">Next</button>
+  <p class="small" style="text-align:center;margin-top:16px">I already have an account · <button class="link" data-go="auth" data-mode="login">Log in</button></p>
+</section>
+
+<!-- ================= 2. CHOOSE ROLE ================= -->
+<section class="screen" id="role" aria-label="Choose role">
+  <div class="top"><button class="icon-btn" data-back aria-label="Back"><span data-ic="back"></span></button><span></span></div>
+  <div class="kicker">Step 1 of 2</div>
+  <h1 style="margin:10px 0 10px">How will you use <span class="grad-text">Collably</span>?</h1>
+  <p style="margin-bottom:26px">You can switch later from your profile.</p>
+  <div class="stack">
+    <button class="card role tap sel" data-role="business">
+      <span class="ic heat" data-ic="store" data-lg></span>
+      <span><h3>I'm a business</h3><span class="muted small">Café, bakery, salon or shop. Find local creators and book collabs.</span></span>
+    </button>
+    <button class="card role tap" data-role="creator">
+      <span class="ic dusk" data-ic="camera" data-lg></span>
+      <span><h3>I'm a creator</h3><span class="muted small">Instagram or TikTok. Get paid collabs with places you love.</span></span>
+    </button>
+  </div>
+  <div class="panel sunrise" style="margin-top:28px;padding:16px">
+    <div class="row"><span data-ic="pin"></span><span class="small bold">Showing collabs around Turin, Italy</span></div>
+  </div>
+  <button class="btn btn-primary" style="margin-top:28px" data-go="auth" data-mode="signup">Continue</button>
+</section>
+
+<!-- ================= 3. SIGN UP / LOG IN ================= -->
+<section class="screen" id="auth" aria-label="Sign up">
+  <div class="top"><button class="icon-btn" data-back aria-label="Back"><span data-ic="back"></span></button><div class="logo" style="font-size:18px"><span class="logo-mark" style="width:28px;height:28px;border-radius:8px"></span>Collably</div><span style="width:44px"></span></div>
+  <div class="kicker" id="authKicker">Step 2 of 2</div>
+  <h1 style="margin:10px 0 10px" id="authTitle">Create your <span class="grad-text">account</span></h1>
+  <p style="margin-bottom:24px" id="authSub">It takes less than a minute. No card needed.</p>
+  <form id="authForm" novalidate>
+    <label class="field" id="nameField"><span>Business name</span><input class="input" value="Oak &amp; Bean Café" autocomplete="organization"></label>
+    <label class="field"><span>Email</span><input class="input" type="email" value="chiara@oakandbean.it" autocomplete="email"></label>
+    <label class="field"><span>Password</span><input class="input" type="password" value="collably2026" autocomplete="current-password"></label>
+    <button class="btn btn-primary" type="submit" style="margin-top:8px" id="authBtn">Create account</button>
+  </form>
+  <div class="or">or</div>
+  <div class="stack">
+    <button class="btn btn-secondary" data-login><span data-ic="camera"></span>Continue with Instagram</button>
+    <button class="btn btn-secondary" data-login><svg class="i" viewBox="0 0 24 24" style="stroke:none"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>Continue with Google</button>
+    <button class="btn btn-secondary" data-login><svg class="i" viewBox="0 0 24 24" style="stroke:none;fill:var(--ink)"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.3c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>Continue with Apple</button>
+  </div>
+  <p class="small" style="text-align:center;margin-top:12px">Staff? <button class="link" data-go="admin">Open the admin panel</button></p>
+  <p class="small" style="text-align:center;margin-top:22px" id="authSwitch">Already have an account? <button class="link" data-switch>Log in</button></p>
+</section>
+
+<!-- ================= 4. HOME (business) ================= -->
+<section class="screen" id="home" data-tab="home" aria-label="Home">
+  <div class="top">
+    <div class="logo"><span class="logo-mark"></span>Collably</div>
+    <div class="row" style="gap:10px">
+      <button class="icon-btn pro-btn" data-go="pro" aria-label="Premium plans" title="Premium plans"><span data-ic="crown"></span></button>
+      <button class="icon-btn" data-go="notif" aria-label="Notifications"><span data-ic="bell"></span><span class="badge">4</span></button>
+    </div>
+  </div>
+  <p class="bold" style="color:var(--ink)">Buongiorno, Chiara</p>
+  <h1 style="margin:6px 0 20px">Your café, <span class="grad-text">seen</span> by the neighbourhood.</h1>
+  <div class="stats">
+    <div class="stat"><div class="num">3</div><div class="lbl">Active collabs</div></div>
+    <div class="stat"><div class="num">42.8k</div><div class="lbl">Views this month</div></div>
+    <div class="stat"><div class="num">€430</div><div class="lbl">In escrow</div></div>
+  </div>
+    <button class="card tap row" data-go="safe" style="margin-top:18px;width:100%;text-align:left"><span class="set-ic" style="background:var(--green-soft);border-color:#BFE8D5;color:var(--success)" data-ic="shield"></span><span style="flex:1"><b>Every payment is protected</b><br><span class="small muted">Money back if a post isn't delivered.</span></span><span data-ic="chev"></span></button>
+  <div class="panel heat tap" style="margin-top:22px" data-go="discover">
+    <div class="kicker" style="color:#fff;opacity:.9">New this week</div>
+    <h2 style="margin:8px 0 6px;max-width:250px">Launch your autumn menu with a creator</h2>
+    <p class="small" style="max-width:240px">6 food creators within 2 km are free next week.</p>
+    <span class="btn btn-secondary btn-sm" style="margin-top:14px;display:inline-flex;color:var(--ink)">Find creators <span data-ic="chev" data-sm></span></span>
+    <svg viewBox="0 0 100 100" style="position:absolute;right:-18px;bottom:-18px;width:130px;opacity:.28" fill="none" stroke="#fff" stroke-width="5"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="20"/></svg>
+  </div>
+  <div class="link-row"><h3>Creators near you</h3><button class="link small" data-go="discover">See all</button></div>
+  <div class="carousel" id="nearCarousel"></div>
+  <div class="link-row"><h3>Active collabs</h3><button class="link small" data-go="collabs">All collabs</button></div>
+  <div class="stack" id="homeCollabs"></div>
+</section>
+
+<!-- ================= 5. DISCOVER ================= -->
+<section class="screen" id="discover" data-tab="discover" aria-label="Discover">
+  <div class="top"><h2>Discover</h2><div class="row" style="gap:8px"><span class="tag ink"><span data-ic="pin" data-sm></span>Turin</span><button class="icon-btn" data-go="saved" aria-label="Saved creators"><span data-ic="bookmark"></span><span class="badge" id="savedCount" style="display:none">0</span></button></div></div>
+  <label class="search"><span class="sr">Search creators</span><span data-ic="search"></span><input class="input" id="q" placeholder="Search name, niche or @handle"></label>
+  <div class="chips" id="filters" style="margin-top:14px">
+    <button class="chip active" data-f="all">All</button>
+    <button class="chip" data-f="Food">Food</button>
+    <button class="chip" data-f="Beauty">Beauty</button>
+    <button class="chip" data-f="Fitness">Fitness</button>
+    <button class="chip" data-f="Fashion">Fashion</button>
+    <button class="chip" data-t="near"><span data-ic="pin" data-sm></span>Under 2 km</button>
+    <button class="chip" data-t="big"><span data-ic="users" data-sm></span>10k+ followers</button>
+    <button class="chip" data-adv><span data-ic="filter" data-sm></span>Audience filters <span class="pro-badge" id="advBadge">PRO</span></button>
+  </div>
+  <div class="row between" style="margin:16px 0 12px"><span class="small bold" id="resCount"></span><button class="link small" id="sortBtn" data-sort>Sort: Best match</button></div>
+  <div class="grid2" id="creatorGrid"></div>
+</section>
+
+<!-- ================= 6. CREATOR PROFILE ================= -->
+<section class="screen" id="creator" aria-label="Creator profile" style="padding-top:0"></section>
+
+<!-- ================= 7. COLLAB REQUEST ================= -->
+<section class="screen" id="request" aria-label="Collab request"></section>
+
+<!-- ================= 8. COLLABS LIST ================= -->
+<section class="screen" id="collabs" data-tab="collabs" aria-label="Collabs">
+  <div class="top"><h2>Collabs</h2><button class="icon-btn" data-go="discover" aria-label="New collab"><span data-ic="plus"></span></button></div>
+  <div class="seg" id="collabSeg">
+    <button class="active" data-s="active">Active</button><button data-s="review">In review</button><button data-s="done">Completed</button>
+  </div>
+  <div class="stack" id="collabList"></div>
+</section>
+
+<!-- ================= 9. ESCROW STATUS ================= -->
+<section class="screen" id="escrow" aria-label="Payment status"></section>
+
+<!-- ================= 10. POST PERFORMANCE ================= -->
+<section class="screen" id="perf" aria-label="Post performance"></section>
+
+<!-- ================= 11a. INBOX ================= -->
+<section class="screen" id="inbox" data-tab="inbox" aria-label="Inbox">
+  <div class="top"><h2>Inbox</h2><button class="icon-btn" data-ibsearch aria-label="Search messages"><span data-ic="search"></span></button></div>
+  <label class="search" id="ibSearch" style="display:none;margin-bottom:12px"><span class="sr">Search conversations</span><span data-ic="search"></span><input class="input" id="ibQ" placeholder="Search conversations"></label>
+  <div class="chips" style="margin-bottom:6px"><button class="chip active" data-ibf="all">All</button><button class="chip" data-ibf="unread" id="ibUnread">Unread</button><button class="chip" data-ibf="updates">Active collabs</button></div>
+  <div id="convList"></div>
+</section>
+
+<!-- ================= 11b. CHAT ================= -->
+<section class="screen" id="chat" aria-label="Chat"></section>
+
+<!-- ================= 12. PROFILE & SETTINGS ================= -->
+<section class="screen" id="me" data-tab="me" aria-label="Profile">
+  <div class="top"><h2>Profile</h2><button class="icon-btn" data-scroll="meSet" aria-label="Settings"><span data-ic="settings"></span></button></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="heat" style="height:80px;border-bottom:1px solid var(--edge)"></div>
+    <div style="padding:0 18px 18px;margin-top:-34px">
+      <span class="av dusk" style="width:68px;height:68px;border-radius:20px;font-size:24px" data-ic="cup" data-lg></span>
+      <div class="row between" style="margin-top:10px;align-items:flex-start">
+        <div><h3>Oak &amp; Bean Café <span id="meBadge"></span></h3><p class="small">Specialty coffee &amp; pastries · Via Madama Cristina 41, San Salvario</p></div>
+        <span class="tag green" style="margin-top:2px"><span data-ic="check" data-sm></span>Verified</span>
+      </div>
+      <div class="stats" style="margin-top:14px">
+        <div class="stat" style="box-shadow:none"><div class="num">14</div><div class="lbl">Collabs</div></div>
+        <div class="stat" style="box-shadow:none"><div class="num">4.9</div><div class="lbl">Creator rating</div></div>
+        <div class="stat" style="box-shadow:none"><div class="num">126k</div><div class="lbl">Total views</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="link-row"><h3>Your plan</h3></div>
+  <div id="mePlan"></div>
+  <div class="link-row" id="meSet"><h3>Settings</h3></div>
+  <div class="card flat" style="padding:4px 16px">
+    <button class="list-row" style="width:100%;text-align:left" data-go="bizedit"><span class="set-ic" data-ic="store"></span><span style="flex:1"><b>Business details</b><br><span class="small muted">Name, address, opening hours</span></span><span data-ic="chev"></span></button>
+    <button class="list-row" style="width:100%;text-align:left" data-go="billing"><span class="set-ic" data-ic="card"></span><span style="flex:1"><b>Payments &amp; billing</b><br><span class="small muted">Visa •••• 4242 · invoices</span></span><span data-ic="chev"></span></button>
+    <div class="list-row"><span class="set-ic" data-ic="bell"></span><span style="flex:1"><b>Push notifications</b><br><span class="small muted">New messages and collab updates</span></span><button class="switch on" role="switch" aria-checked="true" aria-label="Push notifications"></button></div>
+    <div class="list-row"><span class="set-ic" data-ic="mail"></span><span style="flex:1"><b>Weekly results email</b><br><span class="small muted">Every Monday morning</span></span><button class="switch" role="switch" aria-checked="false" aria-label="Weekly results email"></button></div>
+    <div class="list-row"><span class="set-ic" data-ic="chat"></span><span style="flex:1"><b>Language</b><br><span class="small muted">English · Italiano coming soon</span></span></div>
+    <button class="list-row" style="width:100%;text-align:left" data-switchrole="creator"><span class="set-ic" data-ic="camera"></span><span style="flex:1"><b>Switch to creator account</b><br><span class="small muted">Use Collably as a creator</span></span><span data-ic="chev"></span></button>
+    <button class="list-row" style="width:100%;text-align:left" data-go="safe"><span class="set-ic" data-ic="shield"></span><span style="flex:1"><b>Help &amp; safety</b><br><span class="small muted">Escrow rules, disputes, FAQ</span></span><span data-ic="chev"></span></button>
+    <button class="list-row" style="width:100%;text-align:left" data-go="terms"><span class="set-ic" data-ic="help"></span><span style="flex:1"><b>Terms of Service</b><br><span class="small muted">The rules in plain words</span></span><span data-ic="chev"></span></button>
+    <button class="list-row" style="width:100%;text-align:left" data-go="admin"><span class="set-ic" data-ic="flag"></span><span style="flex:1"><b>Admin panel</b><br><span class="small muted">Staff only</span></span><span data-ic="chev"></span></button>
+  </div>
+  <button class="btn btn-secondary" style="margin-top:22px;color:var(--danger)" id="logout"><span data-ic="logout"></span>Log out</button>
+  <p class="small" style="text-align:center;margin-top:14px">Collably 1.0 · Made in Turin</p>
+</section>
+
+<!-- ================= 15. EXTRA SCREENS (business) ================= -->
+<section class="screen" id="notif" aria-label="Notifications"></section>
+<section class="screen" id="saved" aria-label="Saved creators"></section>
+<section class="screen" id="score" aria-label="Creator Score"></section>
+<section class="screen" id="bizedit" aria-label="Business details"></section>
+<section class="screen" id="billing" aria-label="Payments and billing"></section>
+<section class="screen" id="terms" aria-label="Terms of Service"></section>
+
+<!-- ================= 16. CREATOR SIDE ================= -->
+<section class="screen" id="chome" data-tab="chome" aria-label="Creator home"></section>
+<section class="screen" id="coffers" data-tab="coffers" aria-label="Offers"></section>
+<section class="screen" id="coffer" aria-label="Offer"></section>
+<section class="screen" id="cearn" data-tab="cearn" aria-label="Earnings"></section>
+<section class="screen" id="cme" data-tab="cme" aria-label="Creator profile"></section>
+
+<!-- ================= 17. ADMIN PANEL ================= -->
+<section class="screen" id="admin" aria-label="Admin panel"></section>
+
+<!-- ================= 14. WHY PAY WITH COLLABLY (safety) ================= -->
+<section class="screen" id="safe" aria-label="Why pay with Collably"></section>
+
+<!-- ================= 13. GO PRO (plans) ================= -->
+<section class="screen" id="pro" aria-label="Plans"></section>
+
+<!-- ================= BOTTOM TAB BAR ================= -->
+<nav class="tabbar hidden" id="tabbar" aria-label="Main"></nav>
+</main>
+
+<script>
+/* =========================================================
+   ICONS (inline SVG, 1.75px line)
+   ========================================================= */
+const ICONS={
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>', chev:'<path d="M9 6l6 6-6 6"/>',
+  pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>',
+  heart:'<path d="M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11z"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 4V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 20.4 9H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 2z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  store:'<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/>',
+  camera:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5M12 17.5v.01"/>',
+  logout:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  film:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+  crown:'<path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  /* niche motifs */
+  cup:'<path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5v3M12 2.5v3"/>',
+  sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+  dumbbell:'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+  hanger:'<path d="M10 5a2 2 0 1 1 2 2v2L3 16a1 1 0 0 0 .6 1.8h16.8A1 1 0 0 0 21 16l-9-7"/>',
+  croissant:'<path d="M4 15c2-6 6-9 8-9s6 3 8 9c-2 1.5-4 1-5 0-1 1.5-5 1.5-6 0-1 1-3 1.5-5 0zM9 15l1-5M15 15l-1-5"/>'
+};
+const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
+function hydrateIcons(root=document){
+  root.querySelectorAll('[data-ic]').forEach(el=>{
+    if(el.dataset.done)return;
+    const cls=el.hasAttribute('data-sm')?'sm':el.hasAttribute('data-lg')?'lg':'';
+    el.insertAdjacentHTML('beforeend',ic(el.dataset.ic,cls)); el.dataset.done=1;
+  });
+}
+
+/* =========================================================
+   SAMPLE DATA (Turin, euro prices)
+   ========================================================= */
+const MOTIF={Food:['cup','croissant'],Beauty:['sparkle'],Fitness:['dumbbell'],Fashion:['hanger']};
+const GRADS=['sunrise','heat','dusk','g-pink','g-blue','g-gold'];
+const CREATORS=[
+  {id:'maya',name:'Maya Bakes',handle:'@mayabakes.to',ini:'MB',niche:'Food',area:'San Salvario',km:0.4,fol:12400,er:6.8,views:'8.9k',price:120,rating:4.9,reviews:23,g:'heat',
+   bio:'Sourdough nerd and pastry hunter. I post honest reviews of Turin\'s best bakeries and cafés — 74% of my audience lives within 5 km.'},
+  {id:'luca',name:'Luca Rinaldi',handle:'@luca.eats.turin',ini:'LR',niche:'Food',area:'Vanchiglia',km:1.2,fol:28100,er:5.2,views:'16.4k',price:180,rating:4.8,reviews:31,g:'sunrise',
+   bio:'Aperitivo, brunch and everything in between. Weekend food guides for Turin, one neighbourhood at a time.'},
+  {id:'giulia',name:'Giulia Ferri',handle:'@giulia.glow',ini:'GF',niche:'Beauty',area:'Crocetta',km:1.8,fol:9800,er:7.4,views:'6.1k',price:90,rating:5.0,reviews:12,g:'g-pink',
+   bio:'Skincare that actually works, and the salons I keep going back to. Clean, calm, local.'},
+  {id:'marco',name:'Marco Bellini',handle:'@marco.moves',ini:'MB',niche:'Fitness',area:'Borgo Po',km:2.6,fol:41200,er:4.1,views:'22.7k',price:220,rating:4.7,reviews:18,g:'dusk',
+   bio:'Coach and runner along the Po. Gyms, studios and healthy spots worth your time.'},
+  {id:'sofia',name:'Sofia Conti',handle:'@sofia.wears',ini:'SC',niche:'Fashion',area:'Quadrilatero',km:0.9,fol:18600,er:5.9,views:'11.3k',price:150,rating:4.9,reviews:20,g:'g-blue',
+   bio:'Vintage finds and independent boutiques. Slow fashion, styled in the streets of Turin.'},
+  {id:'elena',name:'Elena Moretti',handle:'@elena.brunch',ini:'EM',niche:'Food',area:'Aurora',km:1.5,fol:6200,er:8.3,views:'4.8k',price:70,rating:4.9,reviews:9,g:'g-gold',
+   bio:'Brunch every Sunday, matcha every day. Small café, big love.'}
+];
+const byId=id=>CREATORS.find(c=>c.id===id);
+const k=n=>n>=1000?(n/1000).toFixed(n>=10000?1:1).replace('.0','')+'k':String(n);
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const fmtDate=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const eur=n=>'€'+(Number.isInteger(n)?n.toLocaleString('en'):n.toFixed(2));
+
+/* ---------- trust data per creator: [score, collabs done, % on time, % real followers] ---------- */
+const EXTRA={maya:[87,23,100,96],luca:[84,31,97,94],giulia:[90,12,100,98],marco:[72,18,83,91],sofia:[81,20,95,93],elena:[88,9,100,97]};
+CREATORS.forEach(c=>{[c.score,c.done,c.ontime,c.real]=EXTRA[c.id]});
+const SORTS=[['Best match',(a,b)=>b.score-a.score],['Nearest',(a,b)=>a.km-b.km],['Most followers',(a,b)=>b.fol-a.fol],['Lowest price',(a,b)=>a.price-b.price]];
+
+/* ---------- business side: collabs ---------- */
+const COLLABS=[
+  {id:'c1',cr:'maya',title:'Autumn menu launch',deliv:'1 Reel · 2 Stories',date:'2026-11-24',amount:187,s:'escrow'},
+  {id:'c2',cr:'luca',title:'Weekend brunch guide',deliv:'1 Reel',date:'2026-11-29',amount:243,s:'offer'},
+  {id:'c3',cr:'elena',title:'Pistachio croissant drop',deliv:'1 Reel',date:'2026-11-19',amount:110,s:'review'},
+  {id:'c4',cr:'luca',title:'Opening week',deliv:'1 Reel · 3 Stories',date:'2026-11-03',amount:250,s:'done',res:{views:'18.2k',reach:'9.4k',likes:'1.1k',saves:214,daily:'100,72,48,34,26,22,18',vs:42,code:31,er:'7.1%'}},
+  {id:'c5',cr:'elena',title:'Matcha month',deliv:'1 Reel',date:'2026-10-12',amount:95,s:'done',res:{views:'9.1k',reach:'5.2k',likes:'740',saves:96,daily:'100,64,40,28,20,15,12',vs:12,code:14,er:'8.0%'}}
+];
+/* status → [chip colour, label, steps completed] */
+const ST={offer:['purple','Waiting for creator',1],accepted:['yellow','Accepted · pay to confirm',2],escrow:['yellow','In escrow · content due',3],changes:['pink','Changes requested',3],review:['pink','Needs your review',4],done:['green','Released',5],declined:['ink','Declined',1],cancelled:['ink','Cancelled',1]};
+const segOf=s=>s==='review'?'review':['done','declined','cancelled'].includes(s)?'done':'active';
+
+/* ---------- creator side: businesses, offers, earnings ---------- */
+const BUSINESSES=[
+  {id:'oak',name:'Oak & Bean Café',ini:'OB',g:'dusk',area:'San Salvario'},
+  {id:'forno',name:'Forno Gallo',ini:'FG',g:'sunrise',area:'Vanchiglia'},
+  {id:'lumi',name:'Caffè Lumi',ini:'CL',g:'g-gold',area:'Crocetta'},
+  {id:'bloom',name:'Bloom Florist',ini:'BF',g:'g-pink',area:'Quadrilatero'}
+];
+const ent=id=>byId(id)||BUSINESSES.find(b=>b.id===id);
+const OFFERS=[
+  {id:'o1',biz:'oak',title:'Autumn menu launch',deliv:'1 Reel · 2 Stories',date:'2026-11-24',pay:170,s:'paid',brief:'We\'re launching our autumn menu (pumpkin spice latte, pistachio cornetto, chestnut cake). A cosy morning Reel showing the counter and the new pastries.'},
+  {id:'o2',biz:'forno',title:'Christmas panettone',deliv:'1 Reel · 1 Story',date:'2026-12-10',pay:145,s:'new',brief:'Our artisan panettone is back! A Reel showing the bake, and a Story with the pre-order link.'},
+  {id:'o3',biz:'lumi',title:'Sunday brunch',deliv:'2 Stories',date:'2026-11-30',pay:0,barter:'Brunch for 2 (€60 value)',s:'new',brief:'Try our new Sunday brunch with a friend and share it in 2 Stories. Tag @caffelumi.'},
+  {id:'o4',biz:'bloom',title:'Winter bouquets',deliv:'1 Reel',date:'2026-11-12',pay:120,s:'done',brief:'A short Reel of our winter bouquets being made.'}
+];
+const OST={new:['pink','New offer'],accepted:['yellow','Waiting for payment'],paid:['green','Money reserved · create content'],submitted:['purple','Waiting for approval'],done:['green','Paid'],declined:['ink','Declined']};
+const oseg=s=>s==='new'?'new':['done','declined'].includes(s)?'done':'active';
+const net=o=>Math.round(o.pay*95)/100;
+const EARN={available:412.5,history:[['Bloom Florist','Nov 14 · 1 Reel',114],['Caffè Lumi','Nov 8 · Brunch for 2','barter'],['Forno Gallo','Oct 30 · 1 Reel + 2 Stories',161.5],['Pasticceria Rosa','Oct 18 · 2 Stories',57]]};
+
+/* ---------- notifications ---------- */
+const NOTIF={
+  business:[['film','Elena submitted her Reel','Review it within 72h to release the payment.','2h','c3'],['users','Luca hasn\'t answered your offer yet','Offers expire after 3 days.','5h','c2'],['trend','Opening week reached 18.2k views','+42% vs your average.','Mon','c4'],['star','Maya left you a 5-star review','"Lovely team and great coffee!"','Nov 14',null]],
+  creator:[['briefcase','New offer from Forno Gallo','Christmas panettone · €145','1h','o2'],['lock','Oak & Bean paid into escrow','€170 is reserved — you can start.','Yesterday','o1'],['check','€114 sent to your bank','Bloom Florist · Winter bouquets','Nov 14','o4'],['star','Your Creator Score went up to 87','Thanks for posting on time!','Nov 10',null]]
+};
+
+/* ---------- admin data ---------- */
+const REPORTS=[
+  {id:'r1',type:'Dispute',sev:'high',icon:'shield',title:'Post not delivered',who:'Bloom Florist → @marco.moves',detail:'Deadline passed 3 days ago. €120 is frozen in escrow.',time:'2h ago',acts:[['refund','Refund business'],['release','Release to creator'],['msg','Message both']],status:'open'},
+  {id:'r2',type:'Off-app payment',sev:'medium',icon:'chat',title:'Chat flag: "pay me by bank transfer"',who:'@sofia.wears ↔ Pasticceria Rosa',detail:'Detected automatically in chat. Second time for this user.',time:'5h ago',acts:[['warn','Warn user'],['dismiss','Dismiss']],status:'open'},
+  {id:'r3',type:'Fake followers',sev:'high',icon:'users',title:'38% suspicious followers',who:'@fitguru.torino',detail:'+9k followers in 2 days and very low engagement (0.4%).',time:'Yesterday',acts:[['hide','Hide profile'],['verify','Ask to verify'],['dismiss','Dismiss']],status:'open'},
+  {id:'r4',type:'Late post',sev:'low',icon:'calendar',title:'Content due Nov 22 — not submitted',who:'@luca.eats.turin · Weekend brunch',detail:'Creator asked for 2 more days in the chat.',time:'Yesterday',acts:[['remind','Send reminder'],['extend','Extend 2 days']],status:'open'},
+  {id:'r5',type:'User report',sev:'medium',icon:'flag',title:'Rude messages reported',who:'Reported by @giulia.glow',detail:'Bar Centrale sent 4 aggressive messages after she declined an offer.',time:'2 days ago',acts:[['warn','Warn business'],['suspend','Suspend'],['dismiss','Dismiss']],status:'open'},
+  {id:'r6',type:'Payout failed',sev:'medium',icon:'card',title:'IBAN rejected by the bank',who:'Elena Moretti · €104.50',detail:'Invalid bank code. The creator has been emailed.',time:'3 days ago',acts:[['retry','Retry payout'],['msg','Contact user']],status:'open'},
+  {id:'r7',type:'Dispute',sev:'low',icon:'shield',title:'Logo not tagged in Story',who:'Caffè Lumi → @elena.brunch',detail:'Creator re-posted with the tag. Business confirmed.',time:'Nov 12',acts:[],status:'resolved',res:'Released to creator'}
+];
+const RES_TEXT={refund:'Refunded to business',release:'Released to creator',msg:'Message sent to both',warn:'User warned',dismiss:'Dismissed',hide:'Profile hidden',verify:'Verification requested',remind:'Reminder sent',extend:'Deadline extended',suspend:'Account suspended',retry:'Payout retried'};
+const USERS=[
+  ['Oak & Bean Café','Business','San Salvario · 14 collabs','active','dusk','OB'],
+  ['Maya Bakes','Creator','@mayabakes.to · 12.4k','active','heat','MB'],
+  ['Luca Rinaldi','Creator','@luca.eats.turin · 28.1k','active','sunrise','LR'],
+  ['@fitguru.torino','Creator','Fitness · 21k · flagged','pending','g-blue','FT'],
+  ['Bar Centrale','Business','Centro · 2 collabs · 1 report','warned','g-gold','BC'],
+  ['Sofia Conti','Creator','@sofia.wears · 18.6k','warned','g-blue','SC'],
+  ['Pasticceria Rosa','Business','Aurora · 3 collabs','active','g-pink','PR'],
+  ['@cheapfollows','Creator','Lifestyle · 44k · fake followers','suspended','dusk','CF'],
+  ['Elena Moretti','Creator','@elena.brunch · payout issue','active','g-gold','EM']
+].map(u=>({name:u[0],type:u[1],meta:u[2],status:u[3],g:u[4],ini:u[5]}));
+const USC={active:['green','Active'],pending:['yellow','Pending verification'],warned:['pink','Warned'],suspended:['ink','Suspended']};
+const ADM={kpi:[['Users','1,284','+86 this week'],['Creators','972','+71 this week'],['Businesses','312','+15 this week'],['Collabs this month','148','+23%'],['Money moved','€26.4k','+18%'],['Revenue','€3,980','fees + Pro'],['Pro subscribers','64','+9'],['Avg Creator Score','84','stable']],rev:'38,45,41,56,62,70,84,100'};
+const BIZRANK=[['Oak & Bean Café','dusk','OB',1840,14,4.9,''],['Forno Gallo','sunrise','FG',1320,9,4.8,''],['Caffè Lumi','g-gold','CL',980,8,5.0,''],['Bloom Florist','g-pink','BF',760,6,4.6,'1 open dispute'],['Bar Centrale','g-blue','BC',210,2,3.1,'Reported: rude messages']];
+
+const CONVS=[
+  {cr:'maya',last:'Perfect, see you Monday at 9 with the tripod!',time:'10:42',unread:2},
+  {cr:'elena',last:'Reel is up for review — let me know 🙂',time:'Yesterday',unread:1},
+  {cr:'luca',last:'Thanks for the fast approval, grazie!',time:'Mon',unread:0},
+  {cr:'giulia',last:'Do you also do weekend collabs?',time:'Nov 14',unread:0}
+];
+const CHAT={maya:[
+  ['day','Today'],
+  ['them','Ciao Chiara! Thanks for the invite — I love your pistachio cornetto.','09:58'],
+  ['me','So happy! We launch the autumn menu on the 25th. Could you shoot the day before?','10:05'],
+  ['them','Yes! Morning light is best. 1 Reel + 2 Stories works for me.','10:31'],
+  ['me','Great, payment is already in escrow. See you Monday 🙌','10:38'],
+  ['them','Perfect, see you Monday at 9 with the tripod!','10:42']
+]};
+
+/* =========================================================
+   ROUTER
+   ========================================================= */
+const state={stack:['onboard'],role:'business',creator:'maya',deliv:{reel:1,story:2,post:0},collab:null,seg:'active',filter:'all',toggles:new Set(),auth:'signup',pro:false,cpro:false,bill:'year',proRole:'business',saved:new Set(),sort:0,rates:{reel:120,story:25,post:60},oseg:'new',adm:'overview',rf:'open',rk:'creators',uf:'all',ibf:'all',ibq:'',offer:null};
+const RENDER={};
+function show(id,{push=true,reset=false}={}){
+  if(reset)state.stack=[id]; else if(push && state.stack[state.stack.length-1]!==id) state.stack.push(id);
+  RENDER[id]&&RENDER[id]();
+  document.querySelectorAll('.screen').forEach(s=>{
+    const on=s.id===id; s.classList.toggle('active',on); if(on)s.scrollTop=0;
+  });
+  const scr=document.getElementById(id), tab=scr.dataset.tab;
+  document.getElementById('tabbar').classList.toggle('hidden',!tab);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tabgo===tab));
+}
+function back(){ if(state.stack.length>1){state.stack.pop(); show(state.stack[state.stack.length-1],{push:false});} }
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=ic('check','sm')+msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* =========================================================
+   ONBOARDING (swipe + dots)
+   ========================================================= */
+let ob=0;
+function obGo(i){
+  ob=Math.max(0,Math.min(2,i));
+  document.getElementById('obTrack').style.transform=`translateX(${-ob*100}%)`;
+  document.querySelectorAll('.ob-slide').forEach((s,n)=>s.classList.toggle('on',n===ob));
+  document.querySelectorAll('#obDots i').forEach((d,n)=>d.classList.toggle('on',n===ob));
+  document.getElementById('obNext').textContent=ob===2?'Get started':'Next';
+  document.getElementById('obChart').classList.toggle('grow',ob===2);
+}
+document.getElementById('obNext').onclick=()=>ob<2?obGo(ob+1):show('role');
+document.querySelectorAll('#obDots i').forEach((d,n)=>d.onclick=()=>obGo(n));
+(()=>{let x0=null;const v=document.getElementById('obViewport');
+  v.addEventListener('pointerdown',e=>{x0=e.clientX});
+  v.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;if(Math.abs(dx)>40)obGo(ob+(dx<0?1:-1));x0=null});
+  v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  v.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)obGo(ob+(dx<0?1:-1));x0=null});
+})();
+
+/* bars helper */
+function bars(el){
+  const vals=el.dataset.bars.split(',').map(Number), cls=['sunrise','sunrise','heat','heat','heat','dusk','dusk'];
+  el.innerHTML=vals.map((v,i)=>`<div class="bar ${cls[i%7]}" style="--h:${v}%;--i:${i}"></div>`).join('');
+}
+document.querySelectorAll('[data-bars]').forEach(bars);
+
+/* =========================================================
+   ROLE + AUTH
+   ========================================================= */
+document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{
+  state.role=b.dataset.role;
+  document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('sel',x===b));
+});
+function setAuth(mode){
+  state.auth=mode; const login=mode==='login';
+  document.getElementById('authTitle').innerHTML=login?'Welcome <span class="grad-text">back</span>':'Create your <span class="grad-text">account</span>';
+  document.getElementById('authSub').textContent=login?'Log in to manage your collabs.':'It takes less than a minute. No card needed.';
+  document.getElementById('authKicker').textContent=login?'Log in':'Step 2 of 2';
+  document.getElementById('nameField').style.display=login?'none':'block';
+  const cr=state.role==='creator';document.querySelector('#nameField span').textContent=cr?'Your name':'Business name';
+  const ins=document.querySelectorAll('#authForm input');ins[0].value=cr?'Maya Bakes':'Oak & Bean Café';ins[1].value=cr?'maya@mayabakes.it':'chiara@oakandbean.it';
+  document.getElementById('authBtn').textContent=login?'Log in':'Create account';
+  document.getElementById('authSwitch').innerHTML=(login?'New to Collably? ':'Already have an account? ')+`<button class="link" data-switch>${login?'Sign up':'Log in'}</button>`;
+}
+RENDER.auth=()=>setAuth(state.auth);
+document.getElementById('authForm').onsubmit=e=>{e.preventDefault();enterApp()};
+function enterApp(){const c=state.role==='creator';show(c?'chome':'home',{reset:true});toast(state.auth==='login'?`Welcome back, ${c?'Maya':'Chiara'}`:'Account created')}
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+const avatar=(c,size=56,ring=true)=>{
+  const a=`<span class="av ${c.g}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px">${c.ini}</span>`;
+  return ring?`<span class="ring">${a}</span>`:a;
+};
+function creatorCard(c){
+  return `<article class="card ccard tap" data-creator="${c.id}" tabindex="0" aria-label="${c.name}">
+    ${avatar(c,64)}
+    <div class="h">${c.name}</div>
+    <div class="small muted" style="display:flex;gap:3px;align-items:center;font-size:12px;white-space:nowrap">${ic('pin','sm')}${c.area} · ${c.km} km away</div>
+    <div class="m"><div><b>${k(c.fol)}</b><span>followers</span></div><div><b>${c.er}%</b><span>engagement</span></div></div>
+    <div class="row between" style="width:100%"><span class="tag ${c.niche==='Food'?'yellow':c.niche==='Beauty'?'pink':'purple'}">${c.niche}</span><span class="small">from <b>€${c.price}</b>/Reel</span></div>
+  </article>`;
+}
+function collabRow(cl){
+  const c=byId(cl.cr), st=ST[cl.s], prot=['escrow','changes','review','done'].includes(cl.s);
+  return `<article class="card tap row" data-collab="${cl.id}" tabindex="0" style="align-items:flex-start">
+    ${avatar(c,46,false)}
+    <div style="flex:1;min-width:0">
+      <div class="row between"><b>${esc(cl.title)}</b><span class="num" style="font-size:17px">€${cl.amount}</span></div>
+      <div class="small muted">${c.name} · ${cl.deliv} · ${fmtDate(cl.date)}</div>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><span class="tag ${st[0]}">${st[1]}</span>${prot?`<span class="protect">${ic('shield')}Protected payment</span>`:''}</div>
+    </div>
+  </article>`;
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+RENDER.home=()=>{
+  document.getElementById('nearCarousel').innerHTML=CREATORS.slice(0,5).map(c=>`
+    <article class="card mini tap" data-creator="${c.id}" tabindex="0">
+      ${avatar(c,62)}
+      <div class="name">${c.name}</div>
+      <div class="small muted">${c.niche} · ${c.km} km</div>
+      <div class="num" style="font-size:18px;margin-top:6px">${k(c.fol)}</div>
+    </article>`).join('');
+  document.getElementById('homeCollabs').innerHTML=COLLABS.filter(c=>segOf(c.s)!=='done').slice(0,3).map(collabRow).join('');
+};
+
+/* =========================================================
+   DISCOVER
+   ========================================================= */
+RENDER.discover=()=>{
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const list=CREATORS.filter(c=>
+    (state.filter==='all'||c.niche===state.filter) &&
+    (!state.toggles.has('near')||c.km<2) &&
+    (!state.toggles.has('big')||c.fol>=10000) &&
+    (!q||(c.name+c.handle+c.niche+c.area).toLowerCase().includes(q))).sort(SORTS[state.sort][1]);
+  document.getElementById('resCount').textContent=`${list.length} creator${list.length===1?'':'s'} near your café`;
+  document.getElementById('sortBtn').textContent='Sort: '+SORTS[state.sort][0];updSaved();
+  document.getElementById('creatorGrid').innerHTML=list.length?list.map(creatorCard).join(''):
+    `<div class="card flat" style="grid-column:1/-1;text-align:center;padding:28px"><h3>No creators match</h3><p class="small" style="margin-top:6px">Try removing a filter.</p></div>`;
+};
+document.getElementById('q').addEventListener('input',RENDER.discover);
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  if(b.dataset.f){state.filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('active',x===b));}
+  else{const t=b.dataset.t;state.toggles.has(t)?state.toggles.delete(t):state.toggles.add(t);b.classList.toggle('active');}
+  RENDER.discover();
+});
+
+/* =========================================================
+   CREATOR PROFILE
+   ========================================================= */
+RENDER.creator=()=>{
+  const c=byId(state.creator), motifs=MOTIF[c.niche];
+  const views=['12.1k','8.4k','21.7k','6.9k','9.8k','15.2k','7.3k','11.6k','5.4k'];
+  const tiles=views.map((v,i)=>`<div class="tile ${GRADS[(i+CREATORS.indexOf(c))%6]}">${ic(motifs[i%motifs.length],'motif')}<span class="views">${ic('eye')}${v}</span></div>`).join('');
+  document.getElementById('creator').innerHTML=`
+  <div class="cover ${c.g}">
+    <div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><button class="icon-btn ${state.saved.has(c.id)?'heat':''}" data-save="${c.id}" aria-label="Save creator">${ic('bookmark')}</button></div>
+  </div>
+  <div class="p-head">
+    ${avatar(c,92)}
+    <div class="row between" style="margin-top:12px;align-items:flex-start">
+      <div><h2>${c.name}</h2><div class="small muted">${c.handle} · ${c.niche} · ${c.area} · ${c.km} km from your café</div></div>
+      <span class="tag green">${ic('shield','sm')}Verified</span>
+    </div>
+    <p style="margin-top:12px">${c.bio}</p>
+    <span class="protect" style="margin-top:10px">${ic('shield')}Protected payment · book safely in the app</span>
+  </div>
+  <div class="stats" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px">
+    <div class="stat" style="padding:10px"><div class="num" style="font-size:20px">${k(c.fol)}</div><div class="lbl">Followers</div></div>
+    <div class="stat" style="padding:10px"><div class="num" style="font-size:20px">${c.er}%</div><div class="lbl">Engage.</div></div>
+    <div class="stat" style="padding:10px"><div class="num" style="font-size:20px">${c.views}</div><div class="lbl">Avg views</div></div>
+    <div class="stat" style="padding:10px"><div class="num" style="font-size:20px">${c.rating}</div><div class="lbl">${c.reviews} reviews</div></div>
+  </div>
+  <div class="link-row"><h3>Why you can trust ${c.name.split(' ')[0]}</h3><button class="link small" data-go="score">How we check</button></div>
+  <div class="card row" style="gap:16px">
+    <div style="text-align:center"><div class="score-ring" style="--p:${c.score}">${c.score}</div><div class="small muted" style="margin-top:4px">Creator Score</div></div>
+    <ul class="checkl" style="flex:1">
+      <li>${ic('check','sm')}<span>Instagram connected through the official API</span></li>
+      <li>${ic('check','sm')}<span><b>${c.real}% real followers</b> (fake-follower check)</span></li>
+      <li>${ic('check','sm')}<span>${c.done} collabs · <b>${c.ontime}% on time</b></span></li>
+    </ul>
+  </div>
+  <div class="panel sunrise" style="margin-top:18px;padding:14px 16px">
+    <div class="row"><span>${ic('pin')}</span><span class="small"><b>74% of followers</b> live within 5 km of your café</span></div>
+  </div>
+  <div class="link-row"><h3>Audience</h3>${state.pro?'<span class="pro-badge">PRO</span>':''}</div>
+  <div class="card ${state.pro?'':'locked'}" ${state.pro?'':'data-go="pro"'}>
+    <div class="${state.pro?'':'blur'}">
+      ${[['Turin',74],['Milan',9],['Other',17]].map(r=>`<div class="row small" style="margin:6px 0"><span style="width:56px">${r[0]}</span><div class="cmp" style="flex:1;height:10px"><i style="--w:${r[1]}%;transform:none"></i></div><b style="width:36px;text-align:right">${r[1]}%</b></div>`).join('')}
+      <div class="row small muted" style="margin-top:8px;gap:14px"><span>Women 68%</span><span>Age 25–34: 46%</span><span>Best time: 8–10am</span></div>
+    </div>
+    ${state.pro?'':`<div class="lockover"><span class="pill">${ic('lock','sm')}Unlock audience details with Pro</span></div>`}
+  </div>
+  <div class="link-row"><h3>Recent posts</h3><span class="small muted">Instagram · TikTok</span></div>
+  <div class="posts">${tiles}</div>
+  <div class="link-row"><h3>Reviews</h3><span class="row small bold" style="gap:4px"><span class="stars">${ic('star')}</span>${c.rating} · ${c.reviews}</span></div>
+  <div class="stack">
+    <div class="card flat"><div class="row between"><b>Forno Gallo</b><span class="stars">${ic('star').repeat(5)}</span></div><p class="small" style="margin-top:6px">"Delivered two days early and the Reel brought a queue on Saturday. Booking again for Christmas."</p></div>
+    <div class="card flat"><div class="row between"><b>Caffè Lumi</b><span class="stars">${ic('star').repeat(5)}</span></div><p class="small" style="margin-top:6px">"Super professional, great light, and her followers really are our neighbours."</p></div>
+  </div>
+  <div class="sticky"><button class="btn btn-primary" data-go="request">${ic('send')}Send an offer · from €${c.price}/Reel</button></div>`;
+};
+
+/* =========================================================
+   COLLAB REQUEST
+   ========================================================= */
+const PRICE={reel:c=>c.price,story:()=>25,post:()=>60};
+const LABEL={reel:['Reel','15–60 sec video','film'],story:['Story','24h, with link sticker','camera'],post:['Feed post','Photo or carousel','heart']};
+function totals(){const c=byId(state.creator),d=state.deliv;
+  const sub=Object.keys(d).reduce((s,x)=>s+d[x]*PRICE[x](c),0);const rate=state.pro?.05:.1;const fee=Math.round(sub*rate);const proFee=Math.round(sub*.05);return {sub,fee,total:sub+fee,rate,save:fee-proFee};}
+RENDER.request=()=>{
+  const c=byId(state.creator);
+  document.getElementById('request').innerHTML=`
+  <div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><span class="title">New offer</span><span style="width:44px"></span></div>
+  <div class="card row" style="margin-bottom:22px">${avatar(c,48)}<div><b>${c.name}</b><div class="small muted">${c.handle} · replies in ~2h</div></div></div>
+  <div class="kicker">01 — The brief</div>
+  <label class="field" style="margin-top:10px"><span>Collab title</span><input class="input" id="rqTitle" value="Autumn menu launch"></label>
+  <label class="field"><span>What should ${c.name.split(' ')[0]} show?</span><textarea class="input" rows="4">We're launching our autumn menu (pumpkin spice latte, pistachio cornetto, chestnut cake). We'd love a cosy morning Reel showing the counter and the new pastries.</textarea></label>
+  <div class="kicker" style="margin-top:12px">02 — Deliverables</div>
+  <div class="card flat" style="margin-top:10px;padding:4px 16px" id="delivBox"></div>
+  <div class="kicker" style="margin-top:22px">03 — Date</div>
+  <label class="field" style="margin-top:10px"><span>Post by</span><input class="input" type="date" id="rqDate"></label>
+  <div class="panel dusk" style="margin-top:8px">
+    <div class="kicker" style="color:#fff;opacity:.85">Summary</div>
+    <div id="sumBox" style="margin-top:8px"></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="row between"><b class="row" style="gap:8px"><span style="color:var(--success)">${ic('shield')}</span>How your money is protected</b><button class="link small" data-go="safe">Learn more</button></div>
+    <div class="steps3">
+      <div class="s"><span class="n">1</span><span class="small"><b>Send your offer — free.</b><br><span class="muted">Nothing is charged until ${c.name.split(' ')[0]} accepts.</span></span></div>
+      <div class="s"><span class="n">2</span><span class="small"><b>${c.name.split(' ')[0]} accepts → you pay into escrow.</b><br><span class="muted">Collably holds the money safely.</span></span></div>
+      <div class="s"><span class="n">3</span><span class="small"><b>Approve the post → money is released.</b><br><span class="muted">Not delivered by the deadline? Automatic refund.</span></span></div>
+    </div>
+  </div>
+  <div class="sticky"><button class="btn btn-primary" id="payBtn">${ic('send')}Send offer — pay only if accepted</button></div>`;
+  renderDeliv();
+  const di=document.getElementById('rqDate');di.min=todayISO();di.value=addDays(todayISO(),4);
+  document.getElementById('payBtn').onclick=()=>{
+    const di=document.getElementById('rqDate'), title=document.getElementById('rqTitle').value.trim()||'New collab';
+    if(!di.value||di.value<todayISO())return toast('Please choose a date from today onwards');
+    const t=totals(), d=state.deliv, id='c'+Date.now();
+    const deliv=[d.reel&&`${d.reel} Reel${d.reel>1?'s':''}`,d.story&&`${d.story} Stor${d.story>1?'ies':'y'}`,d.post&&`${d.post} Post${d.post>1?'s':''}`].filter(Boolean).join(' · ');
+    COLLABS.unshift({id,cr:c.id,title,deliv,date:di.value,amount:t.total,s:'offer'});
+    state.collab=id; state.stack.pop(); show('escrow'); toast(`Offer sent to ${c.name.split(' ')[0]} — nothing charged yet`);
+  };
+};
+function renderDeliv(){
+  const c=byId(state.creator),d=state.deliv;
+  document.getElementById('delivBox').innerHTML=Object.keys(LABEL).map(x=>`
+    <div class="list-row"><span class="set-ic">${ic(LABEL[x][2])}</span>
+      <span style="flex:1"><b>${LABEL[x][0]}</b><br><span class="small muted">${LABEL[x][1]} · €${PRICE[x](c)} each</span></span>
+      <span class="stepper"><button data-step="${x}" data-d="-1" aria-label="Fewer">${ic('minus','sm')}</button><b>${d[x]}</b><button data-step="${x}" data-d="1" aria-label="More">${ic('plus','sm')}</button></span>
+    </div>`).join('');
+  const t=totals();
+  document.getElementById('sumBox').innerHTML=`
+    <div class="sum-row"><span>${d.reel} Reel · ${d.story} Stories · ${d.post} Posts</span><span>€${t.sub}</span></div>
+    <div class="sum-row"><span>Collably fee (${t.rate*100}%)${state.pro?' · <b>Pro</b>':''}</span><span>€${t.fee}</span></div>
+    <div class="sum-row total" style="border-color:#ffffff66"><span>Total budget</span><span class="num" style="font-size:28px">€${t.total}</span></div>
+    ${!state.pro&&t.save>0?`<button data-go="pro" class="small" style="margin-top:10px;color:#fff;text-decoration:underline;text-underline-offset:3px">With Pro you'd save €${t.save} on this collab →</button>`:''}`;
+  document.getElementById('payBtn')&&(document.getElementById('payBtn').disabled=t.sub===0);
+}
+
+/* =========================================================
+   COLLABS LIST
+   ========================================================= */
+RENDER.collabs=()=>{
+  const items=COLLABS.filter(c=>segOf(c.s)===state.seg);
+  document.querySelectorAll('#collabSeg button').forEach(b=>b.classList.toggle('active',b.dataset.s===state.seg));
+  document.getElementById('collabList').innerHTML=items.length?items.map(collabRow).join(''):'<p style="text-align:center;margin-top:30px">Nothing here yet.</p>';
+};
+document.getElementById('collabSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.seg=b.dataset.s;RENDER.collabs()};
+
+/* =========================================================
+   ESCROW / PAYMENT STATUS
+   ========================================================= */
+const STEPS=[['Offer sent','Brief, date and budget shared — nothing charged','send'],['Creator accepted','Then you pay to confirm','check'],['Paid into escrow','Money held safely by Collably','lock'],['Content submitted','You have 72h to approve or ask for changes','film'],['Approved & released','Money sent to the creator','card']];
+RENDER.escrow=()=>{
+  const cl=COLLABS.find(x=>x.id===state.collab)||COLLABS[0], c=byId(cl.cr), f=c.name.split(' ')[0], done=ST[cl.s][2];
+  const due=fmtDate(cl.date), refundBy=fmtDate(addDays(cl.date,4)), closed=['declined','cancelled'].includes(cl.s);
+  const head={offer:`Waiting for ${f} to accept`,accepted:`${f} accepted! Pay to confirm`,escrow:`Held in escrow · content due ${due}`,changes:`Changes requested · waiting for ${f}`,review:`${f} posted — please review`,done:'Released to creator',declined:`${f} declined the offer`,cancelled:'Offer cancelled'}[cl.s];
+  let act='';
+  if(cl.s==='offer')act=`<p class="small" style="margin-top:18px">No money has been charged yet. ${f} usually replies within 2 hours — offers expire after 3 days.</p>
+    <button class="btn btn-primary" style="margin-top:14px" data-act="accept">Simulate: ${f} accepts</button>
+    <div class="row" style="margin-top:12px;gap:10px"><button class="btn btn-secondary" data-act="decline">Simulate: declines</button><button class="btn btn-secondary" data-act="cancel">Cancel offer</button></div>`;
+  if(cl.s==='accepted')act=`<button class="btn btn-primary" style="margin-top:22px" data-act="pay">${ic('lock')}Pay €${cl.amount} into escrow</button><p class="small" style="text-align:center;margin-top:10px">Held safely until you approve the post.</p>`;
+  if(cl.s==='escrow'||cl.s==='changes')act=`${cl.s==='changes'?`<div class="card flat" style="margin-top:18px;background:var(--pink-soft);border-color:#F4C6DA"><b class="small">Your request to ${f}</b><p class="small" style="margin-top:4px;color:var(--ink)">“${esc(cl.note||'')}”</p></div>`:''}
+    <div class="card flat row small" style="margin-top:14px;align-items:flex-start">${ic('shield','sm')}<span>Not posted by <b>${refundBy}</b>? You get an <b>automatic refund</b>.</span></div>
+    <button class="btn btn-primary" style="margin-top:16px" data-act="submit">Simulate: ${f} submits ${cl.s==='changes'?'the updated ':''}content</button>`;
+  if(cl.s==='review')act=`<div class="link-row"><h3>Submitted content</h3><span class="small muted">${cl.deliv}</span></div>
+    <div class="posts"><div class="tile heat">${ic('film','motif')}<span class="views">Reel</span></div><div class="tile sunrise">${ic('camera','motif')}<span class="views">Story 1</span></div><div class="tile dusk">${ic('camera','motif')}<span class="views">Story 2</span></div></div>
+    <button class="btn btn-primary" style="margin-top:20px" data-act="approve">${ic('check')}Approve &amp; release €${cl.amount}</button>
+    <button class="btn btn-secondary" style="margin-top:12px" data-act="changes">Request changes</button>
+    <div id="chgBox" style="display:none;margin-top:12px"><textarea class="input" id="chgText" rows="3" placeholder="e.g. Please tag @oakandbean and show the pistachio cornetto"></textarea><button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%" data-act="sendchg">Send request to ${f}</button></div>
+    <p class="small" style="text-align:center;margin-top:10px">No answer within 72h = approved automatically.</p>`;
+  if(cl.s==='done')act=`<button class="btn btn-primary" style="margin-top:22px" data-go="perf">${ic('trend')}See post performance</button>`;
+  if(closed)act=`<p class="small" style="margin-top:18px">Nothing was charged.</p><button class="btn btn-primary" style="margin-top:14px" data-tabgo="discover">Find another creator</button>`;
+  document.getElementById('escrow').innerHTML=`
+  <div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><span class="title">Collab status</span><button class="icon-btn" data-chat="${c.id}" aria-label="Message">${ic('chat')}</button></div>
+  <div class="panel ${cl.s==='done'?'dusk':closed?'sunrise':'heat'}">
+    <div class="row small bold">${ic(cl.s==='done'?'check':'shield','sm')}${head}</div>
+    <div class="num" style="font-size:54px;margin:8px 0 4px">€${cl.amount}</div>
+    <p class="small">${esc(cl.title)} · ${c.name} · ${cl.deliv}</p>
+  </div>
+  <div class="link-row"><h3>Timeline</h3><span class="small muted">${done} of 5 done</span></div>
+  <div class="card tl">${STEPS.map((s,i)=>{const cls=i<done?'done':(i===done&&!closed&&cl.s!=='done')?'now':'';return `<div class="tl-item ${cls}"><span class="tl-dot">${ic(i<done?'check':s[2],'sm')}</span><div><b>${s[0]}</b><span class="small muted">${s[1]}</span></div></div>`}).join('')}</div>
+  ${act}
+  ${['escrow','changes','review'].includes(cl.s)?`<p class="small" style="text-align:center;margin-top:16px">Problem with the content? <button class="link" data-go="safe">Open a dispute</button></p>`:''}`;
+};
+function collabAct(a){
+  const cl=COLLABS.find(x=>x.id===state.collab), f=byId(cl.cr).name.split(' ')[0];
+  const go=(s,msg)=>{cl.s=s;RENDER.escrow();document.getElementById('escrow').scrollTop=0;if(msg)toast(msg)};
+  if(a==='accept')return go('accepted',`${f} accepted your offer`);
+  if(a==='decline')return go('declined',`${f} declined — nothing was charged`);
+  if(a==='cancel')return go('cancelled','Offer cancelled');
+  if(a==='pay')return go('escrow',`€${cl.amount} held safely in escrow`);
+  if(a==='submit')return go('review',`${f} submitted the content`);
+  if(a==='changes'){document.getElementById('chgBox').style.display='block';document.getElementById('chgText').focus();return}
+  if(a==='sendchg'){const t=document.getElementById('chgText').value.trim();if(!t)return toast('Write what you would like changed');cl.note=t;return go('changes',`Request sent to ${f}`)}
+  if(a==='approve'){cl.res=cl.res||{views:'11.6k',reach:'6.8k',likes:'812',saves:131,daily:'100,70,52,38,27,20,16',vs:18,code:22,er:'6.9%'};return go('done',`€${cl.amount} released to ${f}`)}
+}
+
+/* =========================================================
+   POST PERFORMANCE
+   ========================================================= */
+const toNum=s=>parseFloat(s)*(String(s).includes('k')?1000:1);
+RENDER.perf=()=>{
+  const cl=COLLABS.find(x=>x.id===state.collab&&x.res)||COLLABS.find(x=>x.res), c=byId(cl.cr), r=cl.res;
+  const avgViews=(toNum(r.views)/(1+r.vs/100)/1000).toFixed(1)+'k', avgW=Math.round(100/(1+r.vs/100)), erW=Math.min(100,Math.round(100*5.2/parseFloat(r.er)));
+  const code='OAK'+c.name.split(' ')[0].toUpperCase();
+  document.getElementById('perf').innerHTML=`
+  <div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><span class="title">Post performance</span><span style="width:44px"></span></div>
+  <div class="row" style="margin-bottom:18px">${avatar(c,44)}<div><b>${esc(cl.title)}</b><div class="small muted">${cl.deliv} by ${c.handle} · posted ${fmtDate(cl.date)}</div></div></div>
+  <div class="kicker">Total views</div>
+  <div class="row" style="align-items:flex-end;gap:12px;margin:6px 0 18px"><span class="num grad-text" style="font-size:64px">${r.views}</span><span class="tag green" style="margin-bottom:10px">${ic('trend','sm')}+${r.vs}% vs avg</span></div>
+  <div class="stats">
+    <div class="stat"><div class="num">${r.reach}</div><div class="lbl">Reach</div></div>
+    <div class="stat"><div class="num">${r.likes}</div><div class="lbl">Likes</div></div>
+    <div class="stat"><div class="num">${r.saves}</div><div class="lbl">Saves</div></div>
+  </div>
+  <div class="card grow-on-show" style="margin-top:20px">
+    <div class="row between"><b>Views per day</b><span class="small muted">First 7 days</span></div>
+    <div class="bars" style="margin-top:14px" data-bars="${r.daily}"></div>
+    <div class="bar-lbls"><span>D1</span><span>D2</span><span>D3</span><span>D4</span><span>D5</span><span>D6</span><span>D7</span></div>
+  </div>
+  <div class="link-row"><h3>Compared to average</h3><span class="small muted">Your last 10 collabs</span></div>
+  <div class="card stack">
+    ${[['Views',r.views,avgViews,100,avgW],['Engagement rate',r.er,'5.2%',100,erW]].map(x=>`
+      <div><div class="row between small"><b>${x[0]}</b><span><b>${x[1]}</b> <span class="muted">vs ${x[2]}</span></span></div>
+      <div class="cmp" style="margin-top:6px"><i style="--w:${x[3]}%"></i></div>
+      <div class="cmp avg" style="margin-top:4px;height:8px"><i style="--w:${x[4]}%"></i></div></div>`).join('')}
+    <div class="row small muted" style="gap:14px"><span class="row" style="gap:6px"><i style="width:14px;height:8px;border-radius:9px;background:var(--ig);display:inline-block"></i>This collab</span><span class="row" style="gap:6px"><i style="width:14px;height:8px;border-radius:9px;background:#1A102059;display:inline-block"></i>Average</span></div>
+  </div>
+  <div class="panel sunrise" style="margin-top:20px"><b>Locals showed up.</b><p class="small" style="margin-top:4px">${r.code} people used the code ${code} in your shop.</p></div>
+  <p class="small" style="margin-top:12px">Data comes from Instagram through the official API. Story numbers are saved before Stories disappear after 24h.</p>
+  <button class="btn btn-secondary" style="margin-top:18px" ${state.pro?'data-report':'data-go="pro"'}>${ic(state.pro?'mail':'lock')}${state.pro?'Email me the full PDF report':'Full PDF report · Pro'}</button>
+  <button class="btn btn-primary" style="margin-top:12px" data-creator="${c.id}">Book ${c.name.split(' ')[0]} again</button>`;
+  document.querySelectorAll('#perf [data-bars]').forEach(bars);
+};
+
+/* =========================================================
+   INBOX + CHAT
+   ========================================================= */
+const hasActive=id=>state.role==='creator'?OFFERS.some(o=>o.biz===id&&oseg(o.s)!=='done'):COLLABS.some(c=>c.cr===id&&segOf(c.s)!=='done');
+RENDER.inbox=()=>{
+  const ALL=state.role==='creator'?BCONVS:CONVS;
+  const L=ALL.filter(v=>{const c=ent(v.cr);
+    if(state.ibf==='unread'&&!v.unread)return false;
+    if(state.ibf==='updates'&&!hasActive(v.cr))return false;
+    return !state.ibq||c.name.toLowerCase().includes(state.ibq)});
+  document.querySelectorAll('[data-ibf]').forEach(b=>b.classList.toggle('active',b.dataset.ibf===state.ibf));
+  document.getElementById('ibUnread').textContent=`Unread · ${ALL.filter(v=>v.unread).length}`;
+  document.getElementById('convList').innerHTML=L.length?L.map(v=>{const c=ent(v.cr);return `
+    <button class="conv" data-chat="${c.id}">${avatar(c,52,!!byId(c.id))}
+      <span style="flex:1;min-width:0"><span class="row between"><b>${c.name}</b><span class="small muted">${v.time}</span></span>
+      <span class="row between"><span class="small ${v.unread?'bold':'muted'}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${v.unread?'var(--ink)':''}">${v.last}</span>${v.unread?`<span class="unread">${v.unread}</span>`:''}</span></span>
+    </button>`}).join(''):'<p style="text-align:center;margin-top:30px">No conversations here.</p>';
+};
+RENDER.chat=()=>{
+  const c=ent(state.creator), isCreator=!!byId(c.id), f=c.name.split(' ')[0];
+  const msgs=CHAT[c.id]||(CHAT[c.id]=[['day','Today'],['them',isCreator?`Hi! Thanks for reaching out — I'd love to hear more about Oak & Bean.`:`Ciao Maya! We love your bakery reviews — would you like to work with us?`,'09:12']]);
+  const conv=(isCreator?CONVS:BCONVS).find(v=>v.cr===c.id); if(conv)conv.unread=0;
+  const bs='margin-top:14px;padding:10px 14px;background:var(--yellow-soft);border-color:#F5D88A;width:100%;text-align:left';
+  let banner='';
+  if(state.role==='creator'){const o=OFFERS.find(o=>o.biz===c.id&&o.s!=='declined');
+    banner=o?`<button class="card flat row small" data-offer="${o.id}" style="${bs}">${ic('shield','sm')}<span style="flex:1"><b>${esc(o.title)}</b> · ${OST[o.s][1]}</span>${ic('chev','sm')}</button>`:'';}
+  else{const cl=COLLABS.find(x=>x.cr===c.id&&segOf(x.s)!=='done');
+    banner=cl?`<button class="card flat row small" data-collab="${cl.id}" style="${bs}">${ic('shield','sm')}<span style="flex:1"><b>${esc(cl.title)}</b> · €${cl.amount} · ${ST[cl.s][1]}</span>${ic('chev','sm')}</button>`
+             :`<div class="card flat row small between" style="margin-top:14px;padding:10px 14px"><span>No collab with ${f} yet</span><button class="link small" data-creator="${c.id}">Send an offer</button></div>`;}
+  document.getElementById('chat').innerHTML=`
+  <div class="top" style="position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:1px solid var(--line);margin:0 calc(var(--pad)*-1);padding-left:var(--pad);padding-right:var(--pad)">
+    <button class="icon-btn" data-back aria-label="Back">${ic('back')}</button>
+    <button class="row" ${isCreator?`data-creator="${c.id}"`:''} style="flex:1">${avatar(c,40,isCreator)}<span style="text-align:left"><b>${c.name}</b><br><span class="small" style="color:var(--success);font-weight:600">● Online</span></span></button>
+    <button class="icon-btn" aria-label="Report" data-toast="Thanks — our team will review this chat">${ic('flag')}</button>
+  </div>
+  ${banner}
+  <div class="msgs" id="msgs">${msgs.map(m=>m[0]==='day'?`<span class="day">${m[1]}</span>`:m[0]==='warn'?warnHTML():`<div class="bubble ${m[0]}">${m[1]}<time>${m[2]}</time></div>`).join('')}</div>
+  <form class="composer" id="composer"><label class="sr" for="msgIn">Message</label><input class="input" id="msgIn" placeholder="Write a message…" autocomplete="off"><button class="send" aria-label="Send">${ic('send')}</button></form>`;
+  const s=document.getElementById('chat'); requestAnimationFrame(()=>s.scrollTop=s.scrollHeight);
+  document.getElementById('composer').onsubmit=e=>{
+    e.preventDefault(); const inp=document.getElementById('msgIn'), t=inp.value.trim(); if(!t)return;
+    const now=new Date().toTimeString().slice(0,5); msgs.push(['me',esc(t),now]); inp.value='';
+    addBubble('me',t,now);
+    if(RISKY.test(t)){
+      msgs.push(['warn']);
+      setTimeout(()=>{document.getElementById('msgs').insertAdjacentHTML('beforeend',warnHTML());const s=document.getElementById('chat');s.scrollTop=s.scrollHeight},400);
+      setTimeout(()=>{const r='Sure — let\'s keep it on Collably, safer for both of us 👍';msgs.push(['them',r,now]);addBubble('them',r,now)},1600);
+      return;
+    }
+    setTimeout(()=>{const r=['Sounds great! 🙌','Perfect, I\'ll confirm by tonight.','Love it — I\'ll bring some ideas for the Stories too.'][msgs.length%3];msgs.push(['them',r,now]);addBubble('them',r,now)},1100);
+  };
+};
+const RISKY=/(\+?\d[\d\s.-]{7,}\d)|([\w.-]+@[\w-]+\.[a-z]{2,})|\b(iban|bank transfer|bonifico|paypal|revolut|satispay|cash|contanti|whatsapp|pay (you|me) (directly|outside))\b/i;
+function warnHTML(){return `<div class="bubble warn">${ic('shield','sm')}<span><b>Keep your deal on Collably.</b> Payments outside the app aren't protected — no refund if the post isn't delivered, and no guaranteed payment for the creator. <button class="link" data-go="safe" style="font-size:13px">Why pay with Collably?</button></span></div>`}
+function addBubble(who,t,time){const box=document.getElementById('msgs');if(!box)return;box.insertAdjacentHTML('beforeend',`<div class="bubble ${who}"></div>`);const b=box.lastElementChild;b.textContent=t;b.insertAdjacentHTML('beforeend',`<time>${time}</time>`);const s=document.getElementById('chat');s.scrollTop=s.scrollHeight}
+
+/* =========================================================
+   WHY PAY WITH COLLABLY (safety page)
+   ========================================================= */
+state.safeRole='business';
+RENDER.safe=()=>{
+  const biz=state.safeRole==='business';
+  const rows=[['Money back if the post isn\'t delivered',1],['Pay only after you approve the content',1],['Creator\'s payment is reserved before work starts',1],['Written agreement: what, when, how much',1],['Help from Collably if something goes wrong',1],['Reviews that build the Creator Score',1],['Invoice ready for your accountant',1]];
+  const pts=biz?[['shield','Money back','If the post isn\'t delivered, you get a full refund.'],['check','Approve first','You pay into escrow — money moves only after you approve.'],['card','Invoices included','A receipt for every collab, ready for your accountant.'],['help','We help','Something wrong? Open a dispute and we step in.']]
+              :[['lock','Guaranteed payment','The money is already reserved before you start working.'],['trend','Paid fast','Released within 2 days of approval.'],['star','Grow your score','Every protected collab adds reviews and boosts your Creator Score.'],['help','We help','No more chasing unpaid invoices — we handle it.']];
+  const Y=`<span class="yes">${ic('check','sm')}</span>`, N=`<span class="no">${ic('minus','sm')}</span>`;
+  document.getElementById('safe').innerHTML=`
+  <div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><span class="title">Safety</span><span style="width:44px"></span></div>
+  <div class="panel heat" style="text-align:left">
+    <span class="set-ic" style="background:#ffffff33;border-color:#ffffff55;color:#fff">${ic('shield')}</span>
+    <h1 style="margin:14px 0 8px;font-size:30px">Pay with Collably — you're protected.</h1>
+    <p>Your money is held safely until the post goes live. If something goes wrong, we help — and you get it back.</p>
+  </div>
+  <div class="seg" style="margin-top:20px;grid-template-columns:1fr 1fr">
+    <button class="${biz?'active':''}" data-saferole="business">For businesses</button>
+    <button class="${!biz?'active':''}" data-saferole="creator">For creators</button>
+  </div>
+  <div class="grid2">${pts.map(x=>`<div class="card" style="padding:14px"><span class="set-ic" style="background:var(--green-soft);border-color:#BFE8D5;color:var(--success)">${ic(x[0])}</span><b style="display:block;margin-top:10px">${x[1]}</b><span class="small muted">${x[2]}</span></div>`).join('')}</div>
+  <div class="link-row"><h3>In the app vs outside</h3></div>
+  <div class="card">
+    <table class="cmp-table"><thead><tr><th></th><th>Collably</th><th>Outside</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${Y}</td><td>${N}</td></tr>`).join('')}</tbody></table>
+  </div>
+  <div class="panel sunrise" style="margin-top:18px"><b>Outside the app, nobody protects you.</b><p class="small" style="margin-top:4px">No refund, no proof of the deal, no help if the other side disappears.</p></div>
+  <div class="link-row"><h3>If something goes wrong</h3></div>
+  <div class="card">
+    <div class="steps3" style="margin-top:0">
+      <div class="s"><span class="n">1</span><span class="small"><b>Open a dispute within 72 hours</b><br><span class="muted">From the payment status screen. The money stays frozen.</span></span></div>
+      <div class="s"><span class="n">2</span><span class="small"><b>Both sides share proof</b><br><span class="muted">The agreement, the chat and the posted content are already saved.</span></span></div>
+      <div class="s"><span class="n">3</span><span class="small"><b>Collably decides within 5 working days</b><br><span class="muted">Money is refunded to the business or released to the creator.</span></span></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:16px">Payments are processed by Stripe. Full rules in our <button class="link small" data-go="terms">Terms of Service</button>.</p>
+  <div class="sticky"><button class="btn btn-primary" data-go="discover">${ic('shield')}Book a protected collab</button></div>`;
+};
+
+/* =========================================================
+   PLANS / GO PRO
+   ========================================================= */
+const PLANS={
+  business:{name:'Business Pro',m:19,y:190,fee:'5%',freeFee:'10%',
+    free:['Create your business profile','Browse creators near you','1 open collab at a time','Basic search (niche, distance)'],
+    pro:['Unlimited collab invites','Audience filters: city, age, gender','See every creator\'s audience details','Full results + monthly PDF report','Collab fee only 5% (instead of 10%)','Priority support']},
+  creator:{name:'Creator Pro',m:6,y:60,fee:'3%',freeFee:'5%',
+    free:['Create your creator profile','Get invites from businesses','Apply to 3 collabs a month','Basic stats'],
+    pro:['Unlimited collab applications','Top spot in Discover + Pro badge','Media kit page to share','Advanced post analytics','Collab fee only 3% (instead of 5%)','Faster payouts']}
+};
+RENDER.pro=()=>{
+  const P=PLANS[state.proRole], yr=state.bill==='year';
+  const price=yr?P.y:P.m, per=yr?'/year':'/month', monthlyEq=(P.y/12).toFixed(2).replace('.',',');
+  const li=(t,on=true)=>`<li class="${on?'':'off'}">${ic(on?'check':'minus','sm')}<span>${t}</span></li>`;
+  document.getElementById('pro').innerHTML=`
+  <div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><span class="title">Plans</span><span style="width:44px"></span></div>
+  <div class="kicker">Go Pro</div>
+  <h1 style="margin:8px 0 10px">Grow faster with <span class="grad-text">Pro</span>.</h1>
+  <p>Free to join, always. Upgrade when you want more reach, more data and lower fees.</p>
+  <div class="seg" style="margin-top:20px;grid-template-columns:1fr 1fr;margin-bottom:0" id="proRoleSeg">
+    <button class="${state.proRole==='business'?'active':''}" data-prorole="business">For businesses</button>
+    <button class="${state.proRole==='creator'?'active':''}" data-prorole="creator">For creators</button>
+  </div>
+  <div class="bill">
+    <button class="${!yr?'active':''}" data-bill="month">Monthly</button>
+    <button class="${yr?'active':''}" data-bill="year">Yearly<span class="save">2 months free</span></button>
+  </div>
+  <div class="plan best">
+    <span class="pro-badge ribbon">${ic('crown','sm')}MOST POPULAR</span>
+    <div class="row between"><h3>${P.name}</h3>${(state.proRole==='creator'?state.cpro:state.pro)?'<span class="tag green">Current plan</span>':''}</div>
+    <div style="margin-top:10px"><span class="price">€${price}</span> <span class="muted">${per}</span></div>
+    <div class="small muted" style="margin-top:4px">${yr?`Just €${monthlyEq} a month, billed yearly`:'Billed monthly · cancel anytime'}</div>
+    <ul class="feat">${P.pro.map(t=>li(t)).join('')}</ul>
+  </div>
+  <div class="plan" style="margin-top:16px">
+    <div class="row between"><h3>Free</h3>${!(state.proRole==='creator'?state.cpro:state.pro)?'<span class="tag purple">Current plan</span>':''}</div>
+    <div style="margin-top:10px"><span class="price">€0</span> <span class="muted">forever</span></div>
+    <div class="small muted" style="margin-top:4px">Collab fee ${P.freeFee}</div>
+    <ul class="feat">${P.free.map(t=>li(t)).join('')}${P.pro.slice(1,3).map(t=>li(t,false)).join('')}</ul>
+  </div>
+  <p class="small row" style="margin-top:18px;align-items:flex-start">${ic('shield','sm')}<span>7-day free trial. Cancel anytime in Profile → Your plan. Escrow protection is included in every plan.</span></p>
+  <div class="sticky">${(state.proRole==='creator'?state.cpro:state.pro)
+    ?`<button class="btn btn-secondary" data-cancelpro>Switch back to Free</button>`
+    :`<button class="btn btn-primary" data-subscribe>${ic('crown')}Start 7-day free trial</button>
+      <p class="small" style="text-align:center;margin-top:8px">Then €${price}${per}. No charge today.</p>`}</div>`;
+};
+function proBits(){
+  const b=document.getElementById('meBadge'); if(b)b.innerHTML=state.pro?'<span class="pro-badge" style="vertical-align:middle">PRO</span>':'';
+  const ab=document.getElementById('advBadge'); if(ab)ab.style.display=state.pro?'none':'';
+  const h=document.getElementById('homePro');
+  document.querySelectorAll('.pro-btn').forEach(b=>b.classList.toggle('is-pro',state.role==='creator'?state.cpro:state.pro));
+  const m=document.getElementById('mePlan');
+  if(m)m.innerHTML=state.pro
+    ?`<div class="plan best"><div class="row between"><div><b>Business Pro</b> <span class="pro-badge">PRO</span><div class="small muted">€${state.bill==='year'?'190/year':'19/month'} · trial ends Nov 27</div></div><button class="btn btn-secondary btn-sm" data-go="pro">Manage</button></div></div>`
+    :`<div class="plan"><div class="row between"><div><b>Free plan</b><div class="small muted">10% fee per collab · 1 open collab</div></div><button class="btn btn-primary btn-sm" data-go="pro">${ic('crown','sm')}Upgrade</button></div></div>`;
+}
+const _show=show;
+show=function(id,o){renderTabs();_show(id,o);proBits();};
+
+/* =========================================================
+   SHARED BITS FOR NEW SCREENS
+   ========================================================= */
+const topBar=(t,right='<span style="width:44px"></span>')=>`<div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><span class="title">${t}</span>${right}</div>`;
+const BCONVS=[{cr:'oak',last:'Perfect, see you Monday at 9!',time:'10:42',unread:1},{cr:'forno',last:'We\'d love you for our panettone launch 🎄',time:'Yesterday',unread:1},{cr:'lumi',last:'Brunch is on us — just bring a friend!',time:'Tue',unread:0}];
+CHAT.oak=CHAT.maya.map(m=>m[0]==='me'?['them',m[1],m[2]]:m[0]==='them'?['me',m[1],m[2]]:m);
+const TABS={
+  business:[['home','home','Home'],['discover','search','Discover'],['collabs','briefcase','Collabs'],['inbox','chat','Inbox'],['me','user','Profile']],
+  creator:[['chome','home','Home'],['coffers','briefcase','Offers'],['inbox','chat','Inbox'],['cearn','card','Earnings'],['cme','user','Profile']]
+};
+function renderTabs(){document.getElementById('tabbar').innerHTML=TABS[state.role].map(t=>`<button class="tab" data-tabgo="${t[0]}">${ic(t[1])}${t[2]}${t[0]==='inbox'?'<span class="dot"></span>':''}</button>`).join('')}
+function updSaved(){const b=document.getElementById('savedCount');if(b){b.textContent=state.saved.size;b.style.display=state.saved.size?'grid':'none'}}
+const greenIc=n=>`<span class="set-ic" style="background:var(--green-soft);border-color:#BFE8D5;color:var(--success)">${ic(n)}</span>`;
+
+/* =========================================================
+   NOTIFICATIONS
+   ========================================================= */
+RENDER.notif=()=>{
+  document.getElementById('notif').innerHTML=`${topBar('Notifications',`<button class="link small" data-toast="All notifications marked as read">Mark read</button>`)}
+  <div class="card flat" style="padding:4px 16px">${NOTIF[state.role].map(n=>{const a=n[4]?(n[4][0]==='o'?`data-offer="${n[4]}"`:`data-collab="${n[4]}"`):'';
+    return `<button class="list-row" style="width:100%;text-align:left" ${a}><span class="set-ic">${ic(n[0])}</span><span style="flex:1"><b>${n[1]}</b><br><span class="small muted">${n[2]}</span></span><span class="small muted">${n[3]}</span></button>`}).join('')}</div>`;
+};
+
+/* =========================================================
+   SAVED CREATORS (shortlist)
+   ========================================================= */
+RENDER.saved=()=>{
+  const L=CREATORS.filter(c=>state.saved.has(c.id));
+  document.getElementById('saved').innerHTML=`${topBar('Saved creators')}
+  ${L.length?`<div class="grid2">${L.map(creatorCard).join('')}</div>`:`<div class="card flat" style="text-align:center;padding:30px"><span class="set-ic" style="margin:0 auto">${ic('bookmark')}</span><h3 style="margin-top:12px">No saved creators yet</h3><p class="small" style="margin-top:6px">Tap the bookmark on a creator's profile to save them here.</p><button class="btn btn-primary btn-sm" style="margin-top:16px" data-tabgo="discover">Browse creators</button></div>`}`;
+};
+
+/* =========================================================
+   CREATOR SCORE — how we check followers
+   ========================================================= */
+RENDER.score=()=>{
+  document.getElementById('score').innerHTML=`${topBar('Creator Score')}
+  <h1 style="margin:4px 0 10px">How we keep it <span class="grad-text">real</span>.</h1>
+  <p>Every creator gets a score from 0 to 100. It helps businesses choose — and it can't be bought.</p>
+  <div class="link-row"><h3>What's in the score</h3></div>
+  <div class="card flat" style="padding:4px 16px">${[['Engagement quality','30%','Likes, comments and saves compared to followers'],['Reputation','25%','Reviews from businesses after completed collabs'],['Audience quality','20%','Real followers, and how many live nearby'],['Reliability','15%','Posting on time and answering offers'],['Activity','10%','Posting regularly in the last 90 days']].map(x=>`<div class="list-row" style="align-items:flex-start"><span class="num" style="font-size:18px;width:50px;flex:none">${x[1]}</span><span><b>${x[0]}</b><br><span class="small muted">${x[2]}</span></span></div>`).join('')}</div>
+  <div class="link-row"><h3>How we check followers</h3></div>
+  <div class="stack">${[['shield','Official connection','Creators connect Instagram or TikTok through the official API — no screenshots. Numbers come straight from the platform.'],['users','Fake-follower check','We look for sudden follower spikes, inactive or bot-like accounts, and comments that don\'t match the audience.'],['trend','Steady engagement','Engagement must be consistent over the last 6 months, not just one viral post.'],['star','Only real collabs count','Reviews can only be written after a completed, paid collab in the app.']].map(x=>`<div class="card row" style="align-items:flex-start">${greenIc(x[0])}<span><b>${x[1]}</b><br><span class="small muted">${x[2]}</span></span></div>`).join('')}</div>
+  <div class="panel sunrise" style="margin-top:18px"><b>Something looks wrong?</b><p class="small" style="margin-top:4px">Report a profile and our team checks it within 48 hours.</p></div>`;
+};
+
+/* =========================================================
+   BUSINESS DETAILS · BILLING · TERMS
+   ========================================================= */
+RENDER.bizedit=()=>{
+  const f=(l,v)=>`<label class="field"><span>${l}</span><input class="input" value="${v}"></label>`;
+  document.getElementById('bizedit').innerHTML=`${topBar('Business details')}
+  ${f('Business name','Oak &amp; Bean Café')}${f('Category','Café · Bakery')}${f('Address','Via Madama Cristina 41, 10125 Torino')}${f('Opening hours','Mon–Sat 7:30–19:00 · Sun 8:30–14:00')}${f('Instagram','@oakandbean.to')}${f('Partita IVA (for invoices)','IT 12345678901')}
+  <div class="sticky"><button class="btn btn-primary" data-savebiz>Save changes</button></div>`;
+};
+RENDER.billing=()=>{
+  const inv=[['Nov 18','Autumn menu launch · Maya Bakes','€187'],['Nov 3','Opening week · Luca Rinaldi','€250'],['Oct 12','Matcha month · Elena Moretti','€95']];
+  document.getElementById('billing').innerHTML=`${topBar('Payments & billing')}
+  <div class="panel dusk"><div class="row between"><span class="small bold">Visa · default card</span>${ic('card')}</div><div class="num" style="font-size:24px;margin:22px 0 6px;letter-spacing:.08em">•••• •••• •••• 4242</div><p class="small">Chiara Ferraro · expires 08/28</p></div>
+  <button class="btn btn-secondary" style="margin-top:14px" data-toast="Card form opens securely with Stripe">Change card</button>
+  <div class="stats" style="margin-top:18px"><div class="stat"><div class="num">€1,840</div><div class="lbl">Spent this year</div></div><div class="stat"><div class="num">€167</div><div class="lbl">Collably fees</div></div><div class="stat"><div class="num">€187</div><div class="lbl">In escrow now</div></div></div>
+  <div class="link-row"><h3>Invoices</h3><button class="link small" data-toast="All invoices sent to chiara@oakandbean.it">Email all</button></div>
+  <div class="card flat" style="padding:4px 16px">${inv.map(i=>`<div class="list-row"><span class="set-ic">${ic('mail')}</span><span style="flex:1"><b>${i[1]}</b><br><span class="small muted">${i[0]} · ${i[2]}</span></span><button class="link small" data-toast="Invoice downloaded (PDF)">PDF</button></div>`).join('')}</div>`;
+};
+RENDER.terms=()=>{
+  const S=[['Payments stay in the app','All collabs found on Collably must be paid through Collably. Paying outside the app can lead to account suspension.'],['Escrow and refunds','The business pays into escrow after the creator accepts. Money is released after approval, or refunded if the content isn\'t delivered by the deadline.'],['Approval and changes','Businesses have 72 hours to approve or request changes. No answer means the content is approved automatically.'],['Disputes','Either side can open a dispute within 72 hours. Collably reviews the agreement, chat and content and decides within 5 working days.'],['Honest creators','Creators must use their real accounts and followers, and label paid posts as advertising (e.g. "Paid partnership" or #adv).'],['Respect','No harassment, discrimination or illegal content. Reported accounts can be warned, suspended or removed.']];
+  document.getElementById('terms').innerHTML=`${topBar('Terms of Service')}
+  <p class="small">Summary in plain words. The full legal text will be written with a lawyer.</p>
+  <div class="stack" style="margin-top:14px">${S.map((s,i)=>`<div class="card"><div class="row" style="align-items:flex-start"><span class="rank first">${i+1}</span><span><b>${s[0]}</b><br><span class="small muted">${s[1]}</span></span></div></div>`).join('')}</div>`;
+};
+
+/* =========================================================
+   CREATOR SIDE
+   ========================================================= */
+function offerRow(o){const b=ent(o.biz),st=OST[o.s];
+  return `<article class="card tap row" data-offer="${o.id}" tabindex="0" style="align-items:flex-start">${avatar(b,46,false)}
+  <div style="flex:1;min-width:0"><div class="row between"><b>${esc(o.title)}</b><span class="num" style="font-size:17px">${o.pay?eur(net(o)):'Barter'}</span></div>
+  <div class="small muted">${b.name} · ${o.deliv} · ${fmtDate(o.date)}</div>
+  <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><span class="tag ${st[0]}">${st[1]}</span>${o.barter?`<span class="tag yellow">${o.barter}</span>`:''}</div></div></article>`}
+const reserved=()=>OFFERS.filter(o=>['paid','submitted'].includes(o.s)).reduce((s,o)=>s+net(o),0);
+
+RENDER.chome=()=>{
+  const nw=OFFERS.filter(o=>o.s==='new'), act=OFFERS.filter(o=>oseg(o.s)==='active');
+  document.getElementById('chome').innerHTML=`
+  <div class="top"><div class="logo"><span class="logo-mark"></span>Collably</div>
+    <div class="row" style="gap:10px"><button class="icon-btn pro-btn" data-gopro="creator" aria-label="Premium plans">${ic('crown')}</button><button class="icon-btn" data-go="notif" aria-label="Notifications">${ic('bell')}<span class="badge">${NOTIF.creator.length}</span></button></div></div>
+  <p class="bold">Ciao, Maya</p>
+  <h1 style="margin:6px 0 20px">Your page is <span class="grad-text">worth</span> more than you think.</h1>
+  <div class="stats">
+    <div class="stat tap" data-tabgo="cearn"><div class="num">${eur(EARN.available)}</div><div class="lbl">Available</div></div>
+    <div class="stat"><div class="num">${eur(reserved())}</div><div class="lbl">Reserved in escrow</div></div>
+    <div class="stat tap" data-go="score"><div class="num">87</div><div class="lbl">Creator Score</div></div>
+  </div>
+  <div class="link-row"><h3>New offers</h3><button class="link small" data-tabgo="coffers">All offers</button></div>
+  <div class="stack">${nw.length?nw.map(offerRow).join(''):'<div class="card flat"><p class="small">No new offers right now. Complete your profile to get more.</p></div>'}</div>
+  ${act.length?`<div class="link-row"><h3>In progress</h3></div><div class="stack">${act.map(offerRow).join('')}</div>`:''}
+  <div class="panel dusk" style="margin-top:22px"><div class="kicker" style="color:#fff;opacity:.85">Grow your score</div><h3 style="margin:8px 0 6px">Post on time, get more offers</h3><p class="small">Creators with a score above 85 get many more invites. Yours is 87 — keep it up!</p></div>`;
+};
+RENDER.coffers=()=>{
+  const segs=[['new','New'],['active','Active'],['done','Done']], L=OFFERS.filter(o=>oseg(o.s)===state.oseg);
+  document.getElementById('coffers').innerHTML=`<div class="top"><h2>Offers</h2><button class="icon-btn" data-go="notif" aria-label="Notifications">${ic('bell')}</button></div>
+  <div class="seg">${segs.map(s=>`<button class="${state.oseg===s[0]?'active':''}" data-oseg="${s[0]}">${s[1]} · ${OFFERS.filter(o=>oseg(o.s)===s[0]).length}</button>`).join('')}</div>
+  <div class="stack">${L.length?L.map(offerRow).join(''):'<p style="text-align:center;margin-top:30px">Nothing here yet.</p>'}</div>`;
+};
+const OSTEPS=[['Offer received','Read the brief and decide'],['You accepted','The business pays into escrow'],['Money reserved','Create and post your content'],['Content submitted','The business has 72h to approve'],['Paid','Money reaches your bank in 1–2 days']];
+const OPROG={new:0,accepted:1,paid:2,submitted:3,done:5,declined:0};
+RENDER.coffer=()=>{
+  const o=OFFERS.find(x=>x.id===state.offer), b=ent(o.biz), p=OPROG[o.s];
+  const green='background:var(--green-soft);border-color:#BFE8D5';
+  let act='';
+  if(o.s==='new')act=`<button class="btn btn-primary" data-oact="accept">${ic('check')}Accept offer</button><div class="row" style="gap:10px;margin-top:12px"><button class="btn btn-secondary" data-oact="decline">Decline</button><button class="btn btn-secondary" data-chat="${b.id}">Message</button></div>`;
+  if(o.s==='accepted')act=`<div class="card flat small">Waiting for ${b.name} to pay into escrow. Don't start before the money is reserved.</div><button class="btn btn-primary" style="margin-top:14px" data-oact="paid">Simulate: business pays</button>`;
+  if(o.s==='paid')act=`<div class="card flat row small" style="${green}">${ic('lock','sm')}<span><b>${o.pay?eur(o.pay)+' is reserved':'Your barter is confirmed'}.</b> Post by ${fmtDate(o.date)}.</span></div>
+    <label class="field" style="margin-top:14px"><span>Link to your post</span><input class="input" id="postLink" placeholder="https://instagram.com/reel/…"></label>
+    <button class="btn btn-primary" data-oact="submit">${ic('send')}Submit content</button>`;
+  if(o.s==='submitted')act=`<div class="card flat small">Waiting for ${b.name} to approve. If they don't answer within 72 hours, it's approved automatically.</div><button class="btn btn-primary" style="margin-top:14px" data-oact="approve">Simulate: business approves</button>`;
+  if(o.s==='done')act=`<div class="card flat row small" style="${green}">${ic('check','sm')}<span>${o.pay?`<b>${eur(net(o))}</b> sent to your bank account.`:'Barter completed — enjoy!'}</span></div><button class="btn btn-secondary" style="margin-top:14px" data-receipt>${ic('mail')}Download receipt</button>`;
+  if(o.s==='declined')act=`<div class="card flat small">You declined this offer. ${b.name} has been told politely.</div>`;
+  document.getElementById('coffer').innerHTML=`${topBar('Offer',`<button class="icon-btn" data-chat="${b.id}" aria-label="Message">${ic('chat')}</button>`)}
+  <div class="card row">${avatar(b,52,false)}<div><b>${b.name}</b><div class="small muted">${b.area}, Turin · ★ 4.9 from creators</div></div><span class="protect" style="margin-left:auto">${ic('shield')}Verified</span></div>
+  <h2 style="margin:20px 0 8px">${esc(o.title)}</h2>
+  <p>${esc(o.brief)}</p>
+  <div class="card flat" style="margin-top:16px;padding:4px 16px">
+    <div class="list-row"><span class="set-ic">${ic('film')}</span><span style="flex:1"><b>Deliverables</b><br><span class="small muted">${o.deliv}</span></span></div>
+    <div class="list-row"><span class="set-ic">${ic('calendar')}</span><span style="flex:1"><b>Post by</b><br><span class="small muted">${fmtDate(o.date)}</span></span></div>
+    <div class="list-row"><span class="set-ic">${ic('pin')}</span><span style="flex:1"><b>Where</b><br><span class="small muted">${b.area} · 0.6 km from you</span></span></div>
+  </div>
+  <div class="panel dusk" style="margin-top:16px">${o.pay?`
+    <div class="sum-row"><span>Business pays</span><span>${eur(o.pay)}</span></div>
+    <div class="sum-row"><span>Collably fee (5%)</span><span>−${eur(Math.round(o.pay*5)/100)}</span></div>
+    <div class="sum-row total" style="border-color:#ffffff66"><span>You receive</span><span class="num" style="font-size:28px">${eur(net(o))}</span></div>`:`
+    <div class="sum-row"><span>Barter</span><span>${o.barter}</span></div><div class="sum-row total" style="border-color:#ffffff66"><span>Collably fee for you</span><span class="num" style="font-size:28px">€0</span></div>`}
+  </div>
+  <div class="link-row"><h3>Progress</h3></div>
+  <div class="card tl">${OSTEPS.map((s,i)=>`<div class="tl-item ${i<p?'done':(i===p&&!['declined','done'].includes(o.s))?'now':''}"><span class="tl-dot">${ic(i<p?'check':'more','sm')}</span><div><b>${s[0]}</b><span class="small muted">${s[1]}</span></div></div>`).join('')}</div>
+  <div style="margin-top:20px">${act}</div>`;
+};
+function offerAct(a){
+  const o=OFFERS.find(x=>x.id===state.offer), b=ent(o.biz);
+  const go=(s,m)=>{o.s=s;RENDER.coffer();document.getElementById('coffer').scrollTop=0;if(m)toast(m)};
+  if(a==='accept')return go('accepted',`Accepted — ${b.name} will now pay`);
+  if(a==='decline')return go('declined','Offer declined');
+  if(a==='paid')return go('paid','Money reserved — you can start');
+  if(a==='submit'){const v=document.getElementById('postLink').value.trim();if(!/^https?:\/\/\S+\.\S+/.test(v))return toast('Paste the link to your post');o.link=v;return go('submitted','Content submitted for approval')}
+  if(a==='approve'){if(o.pay){EARN.available+=net(o);EARN.history.unshift([b.name,'Today · '+o.deliv,net(o)])}return go('done',o.pay?`${eur(net(o))} is on its way to your bank`:'Barter completed')}
+}
+RENDER.cearn=()=>{
+  document.getElementById('cearn').innerHTML=`<div class="top"><h2>Earnings</h2><span></span></div>
+  <div class="panel heat"><div class="row small bold">${ic('card','sm')}Available balance</div><div class="num" style="font-size:54px;margin:8px 0 4px">${eur(EARN.available)}</div><p class="small">Next automatic payout Mon, Nov 23 · IBAN IT•• 4821</p>
+    <button class="btn btn-secondary btn-sm" style="margin-top:14px;color:var(--ink);display:inline-flex" data-payout>Withdraw now</button></div>
+  <div class="stats" style="margin-top:16px"><div class="stat"><div class="num">${eur(reserved())}</div><div class="lbl">Reserved in escrow</div></div><div class="stat"><div class="num">€520</div><div class="lbl">This month</div></div><div class="stat"><div class="num">23</div><div class="lbl">Collabs done</div></div></div>
+  <div class="card grow-on-show" style="margin-top:18px"><div class="row between"><b>Last 6 months</b><span class="small muted">€ earned</span></div><div class="bars" style="margin-top:12px;height:110px" data-bars="30,42,38,55,71,100"></div><div class="bar-lbls"><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span></div></div>
+  <div class="link-row"><h3>History</h3></div>
+  <div class="card flat" style="padding:4px 16px">${EARN.history.map(h=>`<div class="list-row"><span class="set-ic">${ic(h[2]==='barter'?'heart':'check')}</span><span style="flex:1"><b>${h[0]}</b><br><span class="small muted">${h[1]}</span></span><span style="text-align:right"><b>${h[2]==='barter'?'Barter':'+'+eur(h[2])}</b><br><button class="link small" data-receipt>Receipt</button></span></div>`).join('')}</div>
+  <div class="card" style="margin-top:18px"><b class="row" style="gap:8px">${ic('help')}Taxes, made simple</b><p class="small" style="margin-top:6px">No Partita IVA? Collably creates a receipt for <b>prestazione occasionale</b> for every paid collab. If you work with businesses often, ask an accountant whether you need a Partita IVA.</p></div>`;
+  document.querySelectorAll('#cearn [data-bars]').forEach(bars);
+};
+RENDER.cme=()=>{
+  const m=byId('maya'), R=state.rates, row=(icn,t,s,extra='',attr='')=>`<button class="list-row" style="width:100%;text-align:left" ${attr}><span class="set-ic">${ic(icn)}</span><span style="flex:1"><b>${t}</b><br><span class="small muted">${s}</span></span>${extra||ic('chev')}</button>`;
+  document.getElementById('cme').innerHTML=`<div class="top"><h2>Profile</h2><button class="icon-btn" data-scroll="cmeSet" aria-label="Settings">${ic('settings')}</button></div>
+  <div class="card row" style="gap:14px">${avatar(m,68)}<div style="flex:1"><h3>Maya Bakes ${state.cpro?'<span class="pro-badge" style="vertical-align:middle">PRO</span>':''}</h3><div class="small muted">@mayabakes.to · Food · San Salvario</div><span class="tag green" style="margin-top:6px">${ic('shield','sm')}Verified creator</span></div></div>
+  <div class="link-row"><h3>Connected accounts</h3></div>
+  <div class="card flat" style="padding:4px 16px">
+    <div class="list-row"><span class="set-ic">${ic('camera')}</span><span style="flex:1"><b>Instagram</b><br><span class="small muted">@mayabakes.to · 12.4k · official connection</span></span><span class="tag green">Connected</span></div>
+    <div class="list-row"><span class="set-ic">${ic('film')}</span><span style="flex:1"><b>TikTok</b><br><span class="small muted">Add TikTok to get more offers</span></span><button class="btn btn-secondary btn-sm" data-toast="TikTok login opens in the real app">Connect</button></div>
+  </div>
+  <div class="link-row"><h3>Creator Score · 87</h3><button class="link small" data-go="score">How it works</button></div>
+  <div class="card stack">${[['Engagement quality',92],['Reputation',95],['Audience quality (real followers)',96],['Reliability (on time)',78],['Activity',70]].map(x=>`<div><div class="row between small"><span>${x[0]}</span><b>${x[1]}</b></div><div class="cmp" style="margin-top:5px;height:10px"><i style="--w:${x[1]}%"></i></div></div>`).join('')}
+    <p class="small">Tip: answer offers within 24h to raise <b>Reliability</b>.</p></div>
+  <div class="link-row"><h3>Your prices</h3><span class="small muted">Businesses see these</span></div>
+  <div class="card flat" style="padding:4px 16px">${[['reel','Reel','film'],['story','Story','camera'],['post','Feed post','heart']].map(x=>`<div class="list-row"><span class="set-ic">${ic(x[2])}</span><span style="flex:1"><b>${x[1]}</b></span><span class="stepper"><button data-rate="${x[0]}" data-d="-5" aria-label="Lower">${ic('minus','sm')}</button><b style="min-width:44px">€${R[x[0]]}</b><button data-rate="${x[0]}" data-d="5" aria-label="Higher">${ic('plus','sm')}</button></span></div>`).join('')}</div>
+  <div class="link-row"><h3>Your plan</h3></div>
+  ${state.cpro?`<div class="plan best"><div class="row between"><div><b>Creator Pro</b> <span class="pro-badge">PRO</span><div class="small muted">3% fee · top spot in Discover</div></div><button class="btn btn-secondary btn-sm" data-gopro="creator">Manage</button></div></div>`
+   :`<div class="plan"><div class="row between"><div><b>Free plan</b><div class="small muted">5% fee per collab · 3 applications/month</div></div><button class="btn btn-primary btn-sm" data-gopro="creator">${ic('crown','sm')}Upgrade</button></div></div>`}
+  <div class="link-row" id="cmeSet"><h3>Settings</h3></div>
+  <div class="card flat" style="padding:4px 16px">
+    ${row('card','Payout account','IBAN IT•• •••• 4821','', 'data-toast="Bank details open securely with Stripe"')}
+    ${row('help','Tax info','Prestazione occasionale · receipts on','', 'data-toast="Tax settings: prestazione occasionale"')}
+    ${row('chat','Language','English · Italiano coming soon',' ','')}
+    ${row('shield','Help & safety','Escrow rules, disputes, FAQ','', 'data-go="safe"')}
+    ${row('store','Switch to business account','Use Collably as a business','', 'data-switchrole="business"')}
+    ${row('flag','Admin panel','Staff only','', 'data-go="admin"')}
+  </div>
+  <button class="btn btn-secondary" style="margin-top:22px;color:var(--danger)" id="logout">${ic('logout')}Log out</button>`;
+};
+
+/* =========================================================
+   ADMIN PANEL — overview, reports, ranking, users
+   ========================================================= */
+RENDER.admin=()=>{
+  const open=REPORTS.filter(r=>r.status==='open'), sevC={high:'pink',medium:'yellow',low:'purple'}, sevO={high:0,medium:1,low:2};
+  const tabs=[['overview','Overview'],['reports',`Reports${open.length?' · '+open.length:''}`],['ranking','Ranking'],['users','Users']];
+  let body='';
+  if(state.adm==='overview'){
+    const cnt=type=>open.filter(r=>r.type===type).length;
+    body=`<div class="kpis">${ADM.kpi.map(x=>`<div class="stat"><div class="lbl" style="margin:0 0 6px">${x[0]}</div><div class="num">${x[1]}</div><div class="delta">${x[2]}</div></div>`).join('')}</div>
+    <div class="card grow-on-show" style="margin-top:16px"><div class="row between"><b>Weekly revenue</b><span class="small muted">last 8 weeks</span></div><div class="bars" style="margin-top:12px;height:120px" data-bars="${ADM.rev}"></div><div class="row between small muted" style="margin-top:8px"><span>Collab fees €3,180</span><span>Pro plans €800</span></div></div>
+    <div class="link-row"><h3>Needs attention</h3><button class="link small" data-adm="reports">Open reports</button></div>
+    <div class="card flat" style="padding:4px 16px">${[['shield','Open disputes','Dispute'],['chat','Off-app payment flags','Off-app payment'],['users','Fake-follower alerts','Fake followers'],['calendar','Late posts','Late post'],['card','Failed payouts','Payout failed'],['flag','User reports','User report']].map(x=>{const n=cnt(x[2]);return `<button class="list-row" style="width:100%;text-align:left" data-adm="reports"><span class="set-ic">${ic(x[0])}</span><span style="flex:1"><b>${x[1]}</b></span><span class="tag ${n?'pink':'green'}">${n||'OK'}</span></button>`}).join('')}</div>`;
+  }
+  if(state.adm==='reports'){
+    const L=REPORTS.filter(r=>state.rf==='all'||r.status===state.rf).sort((a,b)=>sevO[a.sev]-sevO[b.sev]);
+    body=`<div class="seg">${[['open','Open'],['resolved','Resolved'],['all','All']].map(x=>`<button class="${state.rf===x[0]?'active':''}" data-rf="${x[0]}">${x[1]}</button>`).join('')}</div>
+    <div class="stack">${L.length?L.map(r=>`<div class="card">
+      <div class="row between"><span class="row small bold" style="gap:6px">${ic(r.icon,'sm')}${r.type}</span><span class="tag ${sevC[r.sev]}">${r.sev} priority</span></div>
+      <b style="display:block;margin-top:8px">${r.title}</b><div class="small muted">${r.who} · ${r.time}</div>
+      <p class="small" style="margin-top:6px">${r.detail}</p>
+      ${r.status==='open'?`<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${r.acts.map((a,i)=>`<button class="btn ${i===0?'btn-primary':'btn-secondary'} btn-sm" style="height:40px" data-radm="${r.id}|${a[0]}">${a[1]}</button>`).join('')}</div>`:`<span class="tag green" style="margin-top:10px">${ic('check','sm')}${r.res}</span>`}
+    </div>`).join(''):`<div class="card flat" style="text-align:center;padding:28px"><h3>All clear</h3><p class="small" style="margin-top:6px">No reports here.</p></div>`}</div>`;
+  }
+  if(state.adm==='ranking'){
+    const seg=`<div class="seg" style="grid-template-columns:1fr 1fr">${[['creators','Creators'],['businesses','Businesses']].map(x=>`<button class="${state.rk===x[0]?'active':''}" data-rk="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+    if(state.rk==='creators'){const L=[...CREATORS].sort((a,b)=>b.score-a.score);
+      body=seg+`<div class="card flat" style="padding:4px 14px">${L.map((c,i)=>`<div class="list-row"><span class="rank ${i<3?'first':''}">${i+1}</span>${avatar(c,40,false)}<span style="flex:1;min-width:0"><b>${c.name}</b><br><span class="small muted">${c.done} collabs · ${c.ontime}% on time · ${c.real}% real followers</span>${c.ontime<90||c.real<92?'<br>':''}${c.ontime<90?`<span class="tag pink" style="margin-top:4px">Late posts</span> `:''}${c.real<92?`<span class="tag yellow" style="margin-top:4px">Check followers</span>`:''}</span><span class="num" style="font-size:22px">${c.score}</span></div>`).join('')}</div>
+      <p class="small" style="margin-top:12px">Ranked by Creator Score. Problems are flagged automatically.</p>`;}
+    else body=seg+`<div class="card flat" style="padding:4px 14px">${BIZRANK.map((b,i)=>`<div class="list-row"><span class="rank ${i<3?'first':''}">${i+1}</span><span class="av ${b[1]}" style="width:40px;height:40px;font-size:14px">${b[2]}</span><span style="flex:1;min-width:0"><b>${b[0]}</b><br><span class="small muted">${b[4]} collabs · ★ ${b[5]} from creators</span>${b[6]?`<br><span class="tag pink" style="margin-top:4px">${b[6]}</span>`:''}</span><span class="num" style="font-size:18px">${eur(b[3])}</span></div>`).join('')}</div>
+      <p class="small" style="margin-top:12px">Ranked by money spent in the app.</p>`;
+  }
+  if(state.adm==='users'){
+    const uf=state.uf, A={active:[['warn','Warn'],['suspend','Suspend']],pending:[['verify','Verify'],['suspend','Suspend']],warned:[['clear','Clear'],['suspend','Suspend']],suspended:[['reactivate','Reactivate']]};
+    body=`<label class="search" style="margin-bottom:12px"><span class="sr">Search users</span>${ic('search')}<input class="input" id="admQ" placeholder="Search users"></label>
+    <div class="chips" style="margin-bottom:10px">${[['all','All'],['pending','Pending'],['warned','Warned'],['suspended','Suspended']].map(x=>`<button class="chip ${uf===x[0]?'active':''}" data-uf="${x[0]}">${x[1]} · ${x[0]==='all'?USERS.length:USERS.filter(u=>u.status===x[0]).length}</button>`).join('')}</div>
+    <div class="card flat" style="padding:4px 14px">${USERS.map((u,i)=>[u,i]).filter(([u])=>uf==='all'||u.status===uf).map(([u,i])=>`
+      <div class="list-row" data-uname="${esc(u.name.toLowerCase())}" style="flex-wrap:wrap"><span class="av ${u.g}" style="width:40px;height:40px;font-size:14px">${u.ini}</span>
+      <span style="flex:1;min-width:150px"><b>${u.name}</b> <span class="small muted">· ${u.type}</span><br><span class="small muted">${u.meta}</span><br><span class="tag ${USC[u.status][0]}" style="margin-top:4px">${USC[u.status][1]}</span></span>
+      <span class="row" style="gap:6px">${A[u.status].map(a=>`<button class="btn btn-secondary btn-sm" style="height:36px;padding:0 12px" data-uadm="${i}|${a[0]}">${a[1]}</button>`).join('')}</span></div>`).join('')}</div>`;
+  }
+  document.getElementById('admin').innerHTML=`
+  <div class="top"><button class="icon-btn" data-back aria-label="Back">${ic('back')}</button><span class="title">Admin</span><span class="tag ink">Collably HQ</span></div>
+  <div class="chips" style="margin-bottom:16px">${tabs.map(t=>`<button class="chip ${state.adm===t[0]?'active':''}" data-adm="${t[0]}">${t[1]}</button>`).join('')}</div>
+  ${body}`;
+  document.querySelectorAll('#admin [data-bars]').forEach(bars);
+  const q=document.getElementById('admQ'); if(q)q.oninput=()=>{const v=q.value.toLowerCase();document.querySelectorAll('#admin [data-uname]').forEach(r=>r.style.display=r.dataset.uname.includes(v)?'':'none')};
+};
+
+/* inbox search box */
+document.getElementById('ibQ').addEventListener('input',e=>{state.ibq=e.target.value.trim().toLowerCase();RENDER.inbox()});
+
+/* =========================================================
+   GLOBAL CLICK DELEGATION
+   ========================================================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-toast],[data-act],[data-oact],[data-offer],[data-oseg],[data-adm],[data-radm],[data-uadm],[data-rf],[data-rk],[data-uf],[data-ibf],[data-ibsearch],[data-sort],[data-switchrole],[data-gopro],[data-scroll],[data-rate],[data-receipt],[data-payout],[data-savebiz],[data-saferole],[data-adv],[data-prorole],[data-bill],[data-subscribe],[data-cancelpro],[data-report],[data-go],[data-back],[data-tabgo],[data-creator],[data-collab],[data-chat],[data-step],[data-switch],[data-login],[data-save],.switch,#logout');
+  if(!t)return;
+  const D=t.dataset;
+  if(D.toast)return toast(D.toast);
+  if(D.act)return collabAct(D.act);
+  if(D.oact)return offerAct(D.oact);
+  if(D.offer){state.offer=D.offer;return show('coffer')}
+  if(D.oseg){state.oseg=D.oseg;return RENDER.coffers()}
+  if(D.adm){state.adm=D.adm;RENDER.admin();return document.getElementById('admin').scrollTop=0}
+  if(D.radm){const [id,a]=D.radm.split('|'),r=REPORTS.find(x=>x.id===id);r.status='resolved';r.res=RES_TEXT[a];RENDER.admin();return toast(RES_TEXT[a])}
+  if(D.uadm){const [i,a]=D.uadm.split('|'),u=USERS[+i];u.status={verify:'active',suspend:'suspended',warn:'warned',clear:'active',reactivate:'active'}[a];RENDER.admin();return toast(`${u.name}: ${USC[u.status][1]}`)}
+  if(D.rf){state.rf=D.rf;return RENDER.admin()}
+  if(D.rk){state.rk=D.rk;return RENDER.admin()}
+  if(D.uf){state.uf=D.uf;return RENDER.admin()}
+  if(D.ibf){state.ibf=D.ibf;return RENDER.inbox()}
+  if('ibsearch' in D){const s=document.getElementById('ibSearch'),on=s.style.display==='none';s.style.display=on?'block':'none';if(on)document.getElementById('ibQ').focus();else{state.ibq='';document.getElementById('ibQ').value='';RENDER.inbox()}return}
+  if('sort' in D){state.sort=(state.sort+1)%SORTS.length;return RENDER.discover()}
+  if(D.switchrole){state.role=D.switchrole;show(D.switchrole==='creator'?'chome':'home',{reset:true});return toast(D.switchrole==='creator'?'Switched to your creator account':'Switched to your business account')}
+  if(D.gopro){state.proRole=D.gopro;return show('pro')}
+  if(D.scroll){const el=document.getElementById(D.scroll);return el.closest('.screen').scrollTo({top:el.offsetTop-10,behavior:'smooth'})}
+  if(D.rate){state.rates[D.rate]=Math.max(5,state.rates[D.rate]+ +D.d);byId('maya').price=state.rates.reel;return RENDER.cme()}
+  if('receipt' in D)return toast('Receipt downloaded (PDF)');
+  if('payout' in D)return toast(`${eur(EARN.available)} on its way — arrives in 1–2 days`);
+  if('savebiz' in D){back();return toast('Business details saved')}
+  if(D.saferole){state.safeRole=D.saferole;return RENDER.safe()}
+  if(t.matches('[data-adv]')){if(!state.pro){state.proRole='business';return show('pro')}t.classList.toggle('active');return toast('Showing creators with a mostly local audience')}
+  if(D.prorole){state.proRole=D.prorole;return RENDER.pro()}
+  if(D.bill){state.bill=D.bill;return RENDER.pro()}
+  if(t.matches('[data-subscribe]')){if(state.proRole==='creator'){state.cpro=true;back();return toast('Welcome to Creator Pro — trial started')}state.pro=true;back();return toast('Welcome to Business Pro — trial started')}
+  if(t.matches('[data-cancelpro]')){if(state.proRole==='creator')state.cpro=false;else state.pro=false;RENDER.pro();proBits();return toast('You\'re back on the Free plan')}
+  if(t.matches('[data-report]'))return toast('Report sent to chiara@oakandbean.it');
+  if(t.matches('[data-back]'))return back();
+  if(D.tabgo)return show(D.tabgo,{reset:true});
+  if(D.creator){state.creator=D.creator;state.deliv={reel:1,story:2,post:0};return show('creator')}
+  if(D.collab){const cl=COLLABS.find(x=>x.id===D.collab);state.collab=cl.id;return show(cl.s==='done'?'perf':'escrow')}
+  if(D.chat){state.creator=D.chat;return show('chat')}
+  if(D.step){const x=D.step;state.deliv[x]=Math.max(0,Math.min(5,state.deliv[x]+ +D.d));return renderDeliv()}
+  if(t.matches('[data-switch]'))return setAuth(state.auth==='login'?'signup':'login');
+  if(t.matches('[data-login]'))return enterApp();
+  if(t.matches('[data-save]')){const id=D.save||state.creator,on=!state.saved.has(id);on?state.saved.add(id):state.saved.delete(id);t.classList.toggle('heat',on);updSaved();return toast(on?'Saved to your shortlist':'Removed from your shortlist')}
+  if(t.matches('.switch')){const on=t.classList.toggle('on');t.setAttribute('aria-checked',on);return}
+  if(t.id==='logout'){obGo(0);state.role='business';document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('sel',x.dataset.role==='business'));return show('onboard',{reset:true})}
+  if(D.go){if(D.mode)state.auth=D.mode;if(D.go==='pro')state.proRole=state.role;show(D.go)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-creator],[data-collab],[data-offer]'))e.target.click()});
+
+hydrateIcons();
+renderTabs();
+obGo(0);
+</script>
+</body>
+</html>
